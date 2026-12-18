@@ -20,6 +20,7 @@ App de pedidos programados de frutas, verduras y granos para hogares de Envigado
 - Estilo: `.\vendor\bin\pint --test` (revisar) · `.\vendor\bin\pint` (corregir solo archivos tocados por la tarea)
 - Migraciones: `php artisan migrate --pretend` (necesita MySQL local configurado en `.env`)
 - Ejecutar: `php artisan serve`
+- Repo remoto (privado): https://github.com/sebastianlopezramirez/Mayorista-Frutas-Verduras · rama `main`
 - Git: **siempre desde la terminal de Windows**, nunca desde la VM de Linux (deja `.git/index.lock`).
 
 ## Estilo y convenciones
