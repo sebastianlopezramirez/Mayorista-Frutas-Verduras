@@ -31,7 +31,7 @@
                             <input type="text" name="apellido" value="{{ old('apellido') }}" class="form-control" required>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">DNI *</label>
+                            <label class="form-label fw-semibold">Cédula *</label>
                             <input type="text" name="dni" value="{{ old('dni') }}" class="form-control @error('dni') is-invalid @enderror" required maxlength="15">
                             @error('dni')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
@@ -77,7 +77,7 @@
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">Zona Asignada</label>
-                            <input type="text" name="zona_asignada" value="{{ old('zona_asignada') }}" class="form-control" placeholder="Miraflores, San Isidro...">
+                            <input type="text" name="zona_asignada" value="{{ old('zona_asignada') }}" class="form-control" placeholder="Envigado centro, Zúñiga...">
                         </div>
                     </div>
                 </div>

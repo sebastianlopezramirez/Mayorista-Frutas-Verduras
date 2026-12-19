@@ -2,18 +2,20 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolesPermisoSeeder extends Seeder
 {
     public function run(): void
     {
         // Reset cached roles and permissions
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // Permisos del sistema
         $permisos = [
@@ -35,8 +37,8 @@ class RolesPermisoSeeder extends Seeder
 
         // Roles
         $superAdmin = Role::firstOrCreate(['name' => 'super-admin']);
-        $admin      = Role::firstOrCreate(['name' => 'admin']);
-        $operador   = Role::firstOrCreate(['name' => 'operador']);
+        $admin = Role::firstOrCreate(['name' => 'admin']);
+        $operador = Role::firstOrCreate(['name' => 'operador']);
         $repartidor = Role::firstOrCreate(['name' => 'repartidor']);
 
         $superAdmin->syncPermissions(Permission::all());
@@ -67,59 +69,28 @@ class RolesPermisoSeeder extends Seeder
             'ver entregas', 'actualizar entregas',
         ]);
 
-        // Crear usuarios iniciales
-        $adminUser = User::firstOrCreate(
-            ['email' => 'admin@crm.com'],
+        // Spec 001 · RF-15: un solo administrador, con los datos del .env (nunca claves en git).
+        $clave = config('app.admin.password');
+        $generada = false;
+        if (blank($clave)) {
+            $clave = Str::password(16);
+            $generada = true;
+        }
+
+        $usuario = User::firstOrCreate(
+            ['email' => config('app.admin.email')],
             [
-                'name'              => 'Super Administrador',
-                'password'          => Hash::make('password'),
-                'telefono'          => '999000001',
-                'activo'            => true,
+                'name' => config('app.admin.name'),
+                'password' => Hash::make($clave),
+                'activo' => true,
                 'email_verified_at' => now(),
             ]
         );
-        $adminUser->assignRole('super-admin');
+        $usuario->assignRole('super-admin');
 
-        $adminUser2 = User::firstOrCreate(
-            ['email' => 'gerente@crm.com'],
-            [
-                'name'              => 'Gerente General',
-                'password'          => Hash::make('password'),
-                'telefono'          => '999000002',
-                'activo'            => true,
-                'email_verified_at' => now(),
-            ]
-        );
-        $adminUser2->assignRole('admin');
-
-        $operadorUser = User::firstOrCreate(
-            ['email' => 'operador@crm.com'],
-            [
-                'name'              => 'María Operadora',
-                'password'          => Hash::make('password'),
-                'telefono'          => '999000003',
-                'activo'            => true,
-                'email_verified_at' => now(),
-            ]
-        );
-        $operadorUser->assignRole('operador');
-
-        $repartidorUser = User::firstOrCreate(
-            ['email' => 'repartidor@crm.com'],
-            [
-                'name'              => 'Juan Repartidor',
-                'password'          => Hash::make('password'),
-                'telefono'          => '999000004',
-                'activo'            => true,
-                'email_verified_at' => now(),
-            ]
-        );
-        $repartidorUser->assignRole('repartidor');
-
-        $this->command->info('Usuarios y roles creados:');
-        $this->command->info('  - admin@crm.com / password (super-admin)');
-        $this->command->info('  - gerente@crm.com / password (admin)');
-        $this->command->info('  - operador@crm.com / password (operador)');
-        $this->command->info('  - repartidor@crm.com / password (repartidor)');
+        if ($usuario->wasRecentlyCreated && $generada) {
+            $this->command?->warn("Administrador {$usuario->email} creado con clave temporal: {$clave}");
+            $this->command?->warn('Cámbiala al entrar o define ADMIN_PASSWORD en .env.');
+        }
     }
 }

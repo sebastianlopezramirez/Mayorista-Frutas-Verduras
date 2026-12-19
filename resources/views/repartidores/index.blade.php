@@ -22,7 +22,7 @@
             <div class="col-md-4">
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-search text-muted"></i></span>
-                    <input type="text" name="buscar" value="{{ request('buscar') }}" class="form-control" placeholder="Nombre, DNI, teléfono...">
+                    <input type="text" name="buscar" value="{{ request('buscar') }}" class="form-control" placeholder="Nombre, cédula, celular...">
                 </div>
             </div>
             <div class="col-md-2">
@@ -82,7 +82,7 @@
                         <div class="text-muted">Calificación</div>
                     </div>
                     <div>
-                        <div class="fw-bold">DNI {{ $rep->dni }}</div>
+                        <div class="fw-bold">C.C. {{ $rep->dni }}</div>
                         <div class="text-muted">Documento</div>
                     </div>
                 </div>

@@ -69,6 +69,16 @@ return [
     'timezone' => env('APP_TIMEZONE', 'America/Bogota'),
 
     /*
+    | Spec 001 · RF-15: usuario administrador que crea la instalación (seeder).
+    | La clave vive solo en .env, nunca en git. Si falta, el seeder genera una y la muestra una vez.
+    */
+    'admin' => [
+        'name' => env('ADMIN_NAME', 'Administrador'),
+        'email' => env('ADMIN_EMAIL', 'admin@mayorista.local'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

@@ -25,7 +25,7 @@
                     {{ ucfirst($repartidor->estado) }}
                 </span>
                 <div class="text-start mt-3">
-                    <div class="mb-2 small"><i class="bi bi-card-text me-2 text-muted"></i>DNI: {{ $repartidor->dni }}</div>
+                    <div class="mb-2 small"><i class="bi bi-card-text me-2 text-muted"></i>Cédula: {{ $repartidor->dni }}</div>
                     <div class="mb-2 small"><i class="bi bi-telephone me-2 text-muted"></i>{{ $repartidor->telefono }}</div>
                     @if($repartidor->email)<div class="mb-2 small"><i class="bi bi-envelope me-2 text-muted"></i>{{ $repartidor->email }}</div>@endif
                     <div class="mb-2 small"><i class="{{ $repartidor->vehiculo_icono }} me-2 text-muted"></i>{{ ucfirst($repartidor->tipo_vehiculo) }}{{ $repartidor->placa ? ' · ' . $repartidor->placa : '' }}</div>

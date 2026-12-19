@@ -2,27 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Services\Moneda;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 
 class Cupon extends Model
 {
     protected $table = 'cupones';
 
     protected $fillable = [
-        'codigo','descripcion','tipo','valor','monto_minimo','descuento_maximo',
-        'usos_maximos','usos_actuales','valido_desde','valido_hasta',
-        'solo_primer_pedido','activo',
+        'codigo', 'descripcion', 'tipo', 'valor', 'monto_minimo', 'descuento_maximo',
+        'usos_maximos', 'usos_actuales', 'valido_desde', 'valido_hasta',
+        'solo_primer_pedido', 'activo',
     ];
 
     protected $casts = [
-        'valor'             => 'decimal:2',
-        'monto_minimo'      => 'integer',
-        'descuento_maximo'  => 'integer',
-        'valido_desde'      => 'date',
-        'valido_hasta'      => 'date',
-        'solo_primer_pedido'=> 'boolean',
-        'activo'            => 'boolean',
+        'valor' => 'decimal:2',
+        'monto_minimo' => 'integer',
+        'descuento_maximo' => 'integer',
+        'valido_desde' => 'date',
+        'valido_hasta' => 'date',
+        'solo_primer_pedido' => 'boolean',
+        'activo' => 'boolean',
     ];
 
     public function pedidos()
@@ -36,7 +37,7 @@ class Cupon extends Model
      */
     public function calcularDescuento(float $subtotal, ?Cliente $cliente = null): float
     {
-        if (!$this->activo) {
+        if (! $this->activo) {
             throw new \Exception('El cupón no está activo.');
         }
         $hoy = Carbon::today();
@@ -50,7 +51,7 @@ class Cupon extends Model
             throw new \Exception('Cupón ya alcanzó su límite de usos.');
         }
         if ($subtotal < (float) $this->monto_minimo) {
-            throw new \Exception("Pedido mínimo S/ {$this->monto_minimo} para usar este cupón.");
+            throw new \Exception('Pedido mínimo '.Moneda::cop($this->monto_minimo).' para usar este cupón.');
         }
         if ($this->solo_primer_pedido && $cliente && $cliente->pedidos()->exists()) {
             throw new \Exception('Cupón solo válido para primer pedido.');
@@ -63,6 +64,7 @@ class Cupon extends Model
         if ($this->descuento_maximo) {
             $descuento = min($descuento, (float) $this->descuento_maximo);
         }
+
         return min($descuento, $subtotal);
     }
 }

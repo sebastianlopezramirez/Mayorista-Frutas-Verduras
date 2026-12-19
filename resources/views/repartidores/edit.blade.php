@@ -25,7 +25,7 @@
                             <input type="text" name="nombre" value="{{ old('nombre', $repartidor->nombre) }}" class="form-control" required></div>
                         <div class="col-md-6"><label class="form-label fw-semibold">Apellido *</label>
                             <input type="text" name="apellido" value="{{ old('apellido', $repartidor->apellido) }}" class="form-control" required></div>
-                        <div class="col-md-4"><label class="form-label fw-semibold">DNI *</label>
+                        <div class="col-md-4"><label class="form-label fw-semibold">Cédula *</label>
                             <input type="text" name="dni" value="{{ old('dni', $repartidor->dni) }}" class="form-control @error('dni') is-invalid @enderror" required>
                             @error('dni')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
                         <div class="col-md-4"><label class="form-label fw-semibold">Teléfono *</label>

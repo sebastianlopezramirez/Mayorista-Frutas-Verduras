@@ -28,10 +28,10 @@ Cada tarea: test primero, `php artisan test` en verde, commit y PARAR. Orden por
 
 **Bloque E · Comprobante y textos**
 - [x] T12. "Comprobante de pedido" (reemplaza boleta) + botón WhatsApp con código +57. (RF-10, RF-4) Hecho cuando: `ComprobanteTest` en verde.
-- [ ] T13. Quitar RUC, DNI, Yape, Plin, boleta e IGV que queden + test que recorre las vistas. (RF-4) Hecho cuando: `SinTerminosPeruTest` en verde (RNF-2).
+- [x] T13. Quitar RUC, DNI, Yape, Plin, boleta e IGV que queden + test que recorre las vistas. (RF-4) Hecho cuando: `SinTerminosPeruTest` en verde (RNF-2).
 
 **Bloque F · Datos iniciales**
-- [ ] T14. Seeders de Colombia: roles, configuración ($, COP, Bogotá, NIT), admin desde `.env`, categorías Frutas/Verduras/Granos, zona Envigado, 10 productos de ejemplo. (RF-15) Hecho cuando: `DatosInicialesTest` en verde y `migrate:fresh --seed` funciona en MySQL local.
+- [x] T14. Seeders de Colombia: roles, configuración ($, COP, Bogotá, NIT), admin desde `.env`, categorías Frutas/Verduras/Granos, zona Envigado, 10 productos de ejemplo. (RF-15) Hecho cuando: `DatosInicialesTest` en verde y `migrate:fresh --seed` funciona en MySQL local.
 - [ ] T15. Botón "Borrar productos de ejemplo" (solo admin). (RF-15) Hecho cuando: `DatosInicialesTest::borra_solo_ejemplos` en verde.
 
 **Bloque G · Cierre**

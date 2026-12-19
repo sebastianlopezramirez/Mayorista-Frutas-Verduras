@@ -13,7 +13,7 @@ class Producto extends Model
     protected $fillable = [
         'categoria_id', 'codigo', 'nombre', 'descripcion',
         'precio', 'precio_delivery', 'imagen', 'unidad', 'paso_gramos',
-        'stock', 'disponible', 'activo',
+        'stock', 'disponible', 'activo', 'es_ejemplo',
     ];
 
     /** RF-11: un paso de 1 libra mientras no se diga otra cosa. */
@@ -23,6 +23,7 @@ class Producto extends Model
 
     protected $casts = [
         'paso_gramos' => 'integer',
+        'es_ejemplo' => 'boolean',
         'precio' => 'integer',
         'precio_delivery' => 'integer',
         'disponible' => 'boolean',
