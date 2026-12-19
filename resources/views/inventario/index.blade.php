@@ -32,7 +32,7 @@
     <div class="col-md-3"><div class="card text-center border-success"><div class="card-body">
         <i class="bi bi-cash-stack text-success fs-2"></i>
         <div class="text-muted small mt-1">Valor inventario</div>
-        <h4 class="mb-0 text-success">S/ {{ number_format($resumen['valor_inventario'], 2) }}</h4>
+        <h4 class="mb-0 text-success">@cop($resumen['valor_inventario'])</h4>
     </div></div></div>
 </div>
 
@@ -79,7 +79,7 @@
                         <span class="badge bg-{{ $clase }}">{{ $p->stock }}</span>
                     </td>
                     <td class="text-center text-muted">{{ $p->stock_minimo }}</td>
-                    <td class="text-end">S/ {{ number_format($p->precio,2) }}</td>
+                    <td class="text-end">@cop($p->precio)</td>
                     <td class="text-end pe-3">
                         <a href="{{ route('inventario.kardex', $p) }}" class="btn btn-sm btn-outline-info" title="Kardex"><i class="bi bi-clipboard-data"></i></a>
                         <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#m{{$p->id}}" title="Ajustar stock"><i class="bi bi-plus-slash-minus"></i></button>
@@ -110,7 +110,7 @@
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label small fw-semibold">Costo unitario (opcional)</label>
-                                        <input type="number" step="0.01" name="costo_unitario" class="form-control">
+                                        <input type="number" step="1" name="costo_unitario" class="form-control">
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label small fw-semibold">Motivo *</label>

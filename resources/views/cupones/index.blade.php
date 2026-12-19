@@ -39,12 +39,12 @@
                     <td>
                         @if($c->tipo === 'porcentaje')
                             <span class="badge bg-warning">{{ rtrim(rtrim($c->valor,'0'),'.') }}% OFF</span>
-                            @if($c->descuento_maximo)<small class="text-muted d-block">Máx S/ {{ $c->descuento_maximo }}</small>@endif
+                            @if($c->descuento_maximo)<small class="text-muted d-block">Máx @cop($c->descuento_maximo)</small>@endif
                         @else
-                            <span class="badge bg-success">S/ {{ $c->valor }}</span>
+                            <span class="badge bg-success">@cop($c->valor)</span>
                         @endif
                     </td>
-                    <td>S/ {{ number_format($c->monto_minimo, 2) }}</td>
+                    <td>@cop($c->monto_minimo)</td>
                     <td><small>
                         {{ $c->valido_desde ? $c->valido_desde->format('d/m') : '—' }}
                          a
@@ -91,7 +91,7 @@
                         <label class="form-label fw-semibold">Tipo *</label>
                         <select name="tipo" id="cTipo" class="form-select">
                             <option value="porcentaje">Porcentaje (%)</option>
-                            <option value="monto">Monto fijo (S/)</option>
+                            <option value="monto">Monto fijo ($)</option>
                         </select>
                     </div>
                     <div class="col-md-4">
@@ -100,11 +100,11 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Descuento máximo</label>
-                        <input type="number" step="0.01" name="descuento_maximo" id="cMax" class="form-control">
+                        <input type="number" step="1" name="descuento_maximo" id="cMax" class="form-control">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Monto mínimo de pedido</label>
-                        <input type="number" step="0.01" name="monto_minimo" id="cMin" class="form-control" value="0">
+                        <input type="number" step="1" name="monto_minimo" id="cMin" class="form-control" value="0">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Usos máximos</label>

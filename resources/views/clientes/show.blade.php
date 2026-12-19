@@ -53,7 +53,7 @@
                         <small class="text-muted">Total Pedidos</small>
                     </div>
                     <div class="col-6">
-                        <div class="fw-bold fs-4 text-success">S/ {{ number_format($cliente->total_gastado, 2) }}</div>
+                        <div class="fw-bold fs-4 text-success">@cop($cliente->total_gastado)</div>
                         <small class="text-muted">Total Gastado</small>
                     </div>
                 </div>
@@ -88,7 +88,7 @@
                                 </td>
                                 <td class="small text-muted">{{ $pedido->created_at->format('d/m/Y H:i') }}</td>
                                 <td class="small">{{ $pedido->items->count() }} producto(s)</td>
-                                <td><strong>S/ {{ number_format($pedido->total, 2) }}</strong></td>
+                                <td><strong>@cop($pedido->total)</strong></td>
                                 <td><span class="badge bg-{{ $pedido->estado_pago === 'pagado' ? 'success' : ($pedido->estado_pago === 'parcial' ? 'warning' : 'danger') }}">
                                     {{ ucfirst($pedido->estado_pago) }}
                                 </span></td>

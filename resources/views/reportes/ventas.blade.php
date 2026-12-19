@@ -62,19 +62,19 @@
     </div>
     <div class="col-md-2">
         <div class="card text-center"><div class="card-body">
-            <div class="fw-bold fs-3 text-success">S/ {{ number_format($resumen['total_ingresos'], 0) }}</div>
+            <div class="fw-bold fs-3 text-success">@cop($resumen['total_ingresos'])</div>
             <small class="text-muted">Ingresos</small>
         </div></div>
     </div>
     <div class="col-md-2">
         <div class="card text-center"><div class="card-body">
-            <div class="fw-bold fs-3 text-info">S/ {{ number_format($resumen['ticket_promedio'], 2) }}</div>
+            <div class="fw-bold fs-3 text-info">@cop($resumen['ticket_promedio'])</div>
             <small class="text-muted">Ticket Prom.</small>
         </div></div>
     </div>
     <div class="col-md-2">
         <div class="card text-center"><div class="card-body">
-            <div class="fw-bold fs-3">S/ {{ number_format($resumen['total_delivery'], 0) }}</div>
+            <div class="fw-bold fs-3">@cop($resumen['total_delivery'])</div>
             <small class="text-muted">Ingresos Delivery</small>
         </div></div>
     </div>
@@ -108,9 +108,9 @@
                     <td class="ps-3"><a href="{{ route('pedidos.show', $p) }}" class="text-decoration-none">{{ $p->numero }}</a></td>
                     <td class="small">{{ $p->cliente?->nombre_completo }}</td>
                     <td class="small">{{ $p->repartidor?->nombre ?? '—' }}</td>
-                    <td class="small">S/ {{ number_format($p->subtotal, 2) }}</td>
-                    <td class="small">S/ {{ number_format($p->costo_delivery, 2) }}</td>
-                    <td><strong>S/ {{ number_format($p->total, 2) }}</strong></td>
+                    <td class="small">@cop($p->subtotal)</td>
+                    <td class="small">@cop($p->costo_delivery)</td>
+                    <td><strong>@cop($p->total)</strong></td>
                     <td><span class="badge bg-{{ $p->estado_badge }}">{{ $p->estado_texto }}</span></td>
                     <td><span class="badge bg-{{ $p->estado_pago === 'pagado' ? 'success' : 'warning' }}">{{ ucfirst($p->estado_pago) }}</span></td>
                     <td class="small text-muted">{{ $p->created_at->format('d/m H:i') }}</td>

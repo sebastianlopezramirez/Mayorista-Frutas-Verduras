@@ -35,9 +35,9 @@
                                 <strong>{{ $z->nombre }}</strong>
                                 @if($z->distrito)<div class="text-muted small">{{ $z->distrito }}</div>@endif
                             </td>
-                            <td><span class="badge bg-success">S/ {{ number_format($z->costo_delivery, 2) }}</span></td>
+                            <td><span class="badge bg-success">@cop($z->costo_delivery)</span></td>
                             <td>{{ $z->tiempo_estimado_min }} min</td>
-                            <td>S/ {{ number_format($z->monto_minimo_pedido, 2) }}</td>
+                            <td>@cop($z->monto_minimo_pedido)</td>
                             <td><span class="badge bg-{{ $z->activo ? 'success' : 'secondary' }}">{{ $z->activo ? 'Activa' : 'Inactiva' }}</span></td>
                             <td class="text-end pe-3">
                                 <button class="btn btn-sm btn-outline-warning" onclick='editarZona(@json($z))'><i class="bi bi-pencil"></i></button>
@@ -73,8 +73,8 @@
                     </div>
                     <div class="row g-2">
                         <div class="col-6">
-                            <label class="form-label fw-semibold small">Costo S/ *</label>
-                            <input type="number" step="0.50" name="costo_delivery" id="zCosto" class="form-control" required value="0">
+                            <label class="form-label fw-semibold small">Costo $ *</label>
+                            <input type="number" step="1" name="costo_delivery" id="zCosto" class="form-control" required value="0">
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-semibold small">Tiempo (min) *</label>
@@ -83,7 +83,7 @@
                     </div>
                     <div class="mb-2 mt-2">
                         <label class="form-label fw-semibold small">Monto mínimo de pedido</label>
-                        <input type="number" step="0.50" name="monto_minimo_pedido" id="zMinimo" class="form-control" value="0">
+                        <input type="number" step="1" name="monto_minimo_pedido" id="zMinimo" class="form-control" value="0">
                     </div>
                     <div class="mb-2">
                         <label class="form-label fw-semibold small">Descripción / referencia</label>

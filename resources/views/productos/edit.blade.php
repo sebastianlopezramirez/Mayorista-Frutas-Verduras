@@ -63,12 +63,12 @@
                 <div class="card-header">Precios y Estado</div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Precio Base (S/) *</label>
-                        <input type="number" step="0.01" name="precio" value="{{ old('precio', $producto->precio) }}" class="form-control" required>
+                        <label class="form-label fw-semibold">Precio por libra ($) *</label>
+                        <input type="number" step="1" name="precio" value="{{ old('precio', $producto->precio) }}" class="form-control" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Precio Delivery (S/)</label>
-                        <input type="number" step="0.01" name="precio_delivery" value="{{ old('precio_delivery', $producto->precio_delivery) }}" class="form-control">
+                        <label class="form-label fw-semibold">Precio domicilio ($)</label>
+                        <input type="number" step="1" name="precio_delivery" value="{{ old('precio_delivery', $producto->precio_delivery) }}" class="form-control">
                     </div>
                     <div class="form-check form-switch mb-2">
                         <input class="form-check-input" type="checkbox" name="disponible" value="1" id="disp" {{ old('disponible', $producto->disponible) ? 'checked' : '' }}>

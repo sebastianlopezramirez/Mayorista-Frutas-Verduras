@@ -44,14 +44,14 @@
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#6f42c1,#59359a)">
             <div class="kpi-label">Ingresos Hoy</div>
-            <div class="kpi-value">S/ {{ number_format($kpis['ingresos_hoy'], 0) }}</div>
+            <div class="kpi-value">@cop($kpis['ingresos_hoy'])</div>
             <i class="bi bi-currency-dollar kpi-icon"></i>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="kpi-card" style="background: linear-gradient(135deg,#0dcaf0,#0aa2c0)">
             <div class="kpi-label">Ingresos del Mes</div>
-            <div class="kpi-value">S/ {{ number_format($kpis['ingresos_mes'], 0) }}</div>
+            <div class="kpi-value">@cop($kpis['ingresos_mes'])</div>
             <i class="bi bi-graph-up kpi-icon"></i>
         </div>
     </div>
@@ -127,7 +127,7 @@
                                 </td>
                                 <td>{{ $pedido->cliente?->nombre_completo ?? '—' }}</td>
                                 <td>{{ $pedido->repartidor?->nombre ?? '—' }}</td>
-                                <td><strong>S/ {{ number_format($pedido->total, 2) }}</strong></td>
+                                <td><strong>@cop($pedido->total)</strong></td>
                                 <td><span class="badge bg-{{ $pedido->estado_badge }}">{{ $pedido->estado_texto }}</span></td>
                                 <td class="text-muted small">{{ $pedido->created_at->format('H:i') }}</td>
                             </tr>
@@ -213,7 +213,7 @@ new Chart(ctx1, {
             backgroundColor: 'rgba(13,110,253,0.7)',
             borderRadius: 6,
         }, {
-            label: 'Ingresos (S/)',
+            label: 'Ingresos ($)',
             data: {!! json_encode($ingresos7dias) !!},
             type: 'line',
             borderColor: '#198754',

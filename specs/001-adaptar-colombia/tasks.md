@@ -16,7 +16,7 @@ Cada tarea: test primero, `php artisan test` en verde, commit y PARAR. Orden por
 - [x] T4. MigraciÃ³n: columnas de dinero de `decimal` a entero sin signo (menos `cupones.valor`). (RF-2) Hecho cuando: `MonedaTest::guarda_enteros` en verde y `migrate:fresh` funciona en MySQL local.
 - [x] T5. Directiva Blade `@cop()` â†’ `$12.500`. (RF-1) Hecho cuando: `MonedaTest::formatea_cop_sin_decimales` en verde.
 - [x] T6. Reemplazar "S/" por `@cop()` en vistas de pedidos, pagos y comprobantes. (RF-1, RF-4) Hecho cuando: esas vistas no tienen "S/" y los tests siguen en verde.
-- [ ] T7. Reemplazar "S/" por `@cop()` en el resto de vistas (dashboard, productos, clientes, repartidores, reportes, zonas, cupones, inventario). (RF-1, RF-4) Hecho cuando: 0 apariciones de "S/" en `resources/views`.
+- [x] T7. Reemplazar "S/" por `@cop()` en el resto de vistas (dashboard, productos, clientes, repartidores, reportes, zonas, cupones, inventario). (RF-1, RF-4) Hecho cuando: 0 apariciones de "S/" en `resources/views`.
 
 **Bloque C Â· Pagos y clientes**
 - [ ] T8. MÃ©todos de pago efectivo, transferencia y Wompi: migraciÃ³n de enums + validaciÃ³n en `PagoController` y `PedidoController` + selects de las vistas. (RF-5, RF-6) Hecho cuando: `PagoMetodoTest` en verde (acepta los 3, rechaza yape).

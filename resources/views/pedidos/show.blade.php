@@ -236,7 +236,7 @@
                             <option value="{{ $m }}" {{ $pedido->tipo_pago === $m ? 'selected' : '' }}>{{ ucfirst($m) }}</option>
                             @endforeach
                         </select>
-                        <input type="number" step="0.01" name="monto" value="{{ $pedido->total }}" class="form-control form-control-sm mb-2" placeholder="Monto" required>
+                        <input type="number" step="1" name="monto" value="{{ $pedido->total }}" class="form-control form-control-sm mb-2" placeholder="Monto" required>
                         <button type="submit" class="btn btn-success btn-sm w-100">Confirmar Pago</button>
                     </form>
                 </div>

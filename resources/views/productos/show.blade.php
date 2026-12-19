@@ -46,8 +46,8 @@
                 <table class="table table-sm mb-0">
                     <tr><th style="width:35%">Código</th><td><code>{{ $producto->codigo }}</code></td></tr>
                     <tr><th>Categoría</th><td>{{ $producto->categoria->nombre ?? '—' }}</td></tr>
-                    <tr><th>Precio base</th><td class="text-success fw-bold">S/ {{ number_format($producto->precio,2) }}</td></tr>
-                    <tr><th>Precio delivery</th><td>S/ {{ number_format($producto->precio_delivery ?? $producto->precio, 2) }}</td></tr>
+                    <tr><th>Precio base</th><td class="text-success fw-bold">@cop($producto->precio)</td></tr>
+                    <tr><th>Precio delivery</th><td>@cop($producto->precio_delivery ?? $producto->precio)</td></tr>
                     <tr><th>Unidad</th><td>{{ ucfirst($producto->unidad) }}</td></tr>
                     <tr><th>Stock actual</th>
                         <td>
@@ -76,7 +76,7 @@
                             <td>{{ $v->pedido->cliente->nombre ?? '—' }}</td>
                             <td>{{ $v->created_at->format('d/m/Y H:i') }}</td>
                             <td class="text-center">{{ $v->cantidad }}</td>
-                            <td class="text-end">S/ {{ number_format($v->subtotal,2) }}</td>
+                            <td class="text-end">@cop($v->subtotal)</td>
                         </tr>
                         @empty
                         <tr><td colspan="5" class="text-center text-muted py-3">Sin ventas registradas</td></tr>
