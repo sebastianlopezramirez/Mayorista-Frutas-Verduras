@@ -11,9 +11,19 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="page-title"><i class="bi bi-grid me-2 text-primary"></i>Productos</h4>
-    @can('crear productos')
-    <a href="{{ route('productos.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nuevo Producto</a>
-    @endcan
+    <div class="d-flex gap-2">
+        @hasanyrole('super-admin|admin')
+        @if(\App\Models\Producto::where('es_ejemplo', true)->exists())
+        <form method="POST" action="{{ route('productos.borrar-ejemplos') }}" onsubmit="return confirm('¿Borrar todos los productos de ejemplo? Tus productos no se tocan.')">
+            @csrf
+            <button class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Borrar productos de ejemplo</button>
+        </form>
+        @endif
+        @endhasanyrole
+        @can('crear productos')
+        <a href="{{ route('productos.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nuevo Producto</a>
+        @endcan
+    </div>
 </div>
 
 <div class="card mb-3">
@@ -67,7 +77,7 @@
                 <tbody>
                 @forelse($productos as $p)
                     <tr>
-                        <td class="ps-3"><code class="small">{{ $p->codigo }}</code></td>
+                        <td class="ps-3"><code class="small">{{ $p->codigo }}</code>@if($p->es_ejemplo) <span class="badge bg-warning text-dark">Ejemplo</span>@endif</td>
                         <td>
                             <div class="fw-semibold">{{ $p->nombre }}</div>
                             @if($p->descripcion)<div class="text-muted small">{{ Str::limit($p->descripcion, 50) }}</div>@endif

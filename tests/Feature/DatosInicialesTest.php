@@ -80,4 +80,30 @@ class DatosInicialesTest extends TestCase
         $this->assertSame(3, Categoria::count());
         $this->assertSame(10, Producto::count());
     }
+
+    public function test_borra_solo_ejemplos(): void
+    {
+        $this->seed();
+        $propio = Producto::create([
+            'categoria_id' => Categoria::where('slug', 'frutas')->value('id'),
+            'codigo' => 'GUA-01', 'nombre' => 'Guayaba', 'precio' => 3000, 'unidad' => 'libra', 'stock' => 10,
+        ]);
+
+        $this->actingAs(User::sole())
+            ->post(route('productos.borrar-ejemplos'))
+            ->assertRedirect(route('productos.index'))
+            ->assertSessionHas('success', '10 productos de ejemplo borrados.');
+
+        $this->assertSame([$propio->id], Producto::pluck('id')->all());
+    }
+
+    public function test_solo_el_administrador_puede_borrar_ejemplos(): void
+    {
+        $this->seed();
+        $operador = tap(User::factory()->create())->assignRole('operador');
+
+        $this->actingAs($operador)->post(route('productos.borrar-ejemplos'))->assertForbidden();
+
+        $this->assertSame(10, Producto::count());
+    }
 }

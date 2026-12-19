@@ -32,7 +32,7 @@ Cada tarea: test primero, `php artisan test` en verde, commit y PARAR. Orden por
 
 **Bloque F · Datos iniciales**
 - [x] T14. Seeders de Colombia: roles, configuración ($, COP, Bogotá, NIT), admin desde `.env`, categorías Frutas/Verduras/Granos, zona Envigado, 10 productos de ejemplo. (RF-15) Hecho cuando: `DatosInicialesTest` en verde y `migrate:fresh --seed` funciona en MySQL local.
-- [ ] T15. Botón "Borrar productos de ejemplo" (solo admin). (RF-15) Hecho cuando: `DatosInicialesTest::borra_solo_ejemplos` en verde.
+- [x] T15. Botón "Borrar productos de ejemplo" (solo admin). (RF-15) Hecho cuando: `DatosInicialesTest::borra_solo_ejemplos` en verde.
 
 **Bloque G · Cierre**
 - [ ] T16. Prueba de punta a punta en local: cliente nuevo, 2 lb de tomate, pago en efectivo, comprobante con $ y hora de Colombia. (criterio de finalización) Hecho cuando: sebastian lo ve funcionar en su navegador.

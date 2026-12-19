@@ -138,4 +138,16 @@ class ProductoController extends Controller
         return redirect()->route('productos.index')
             ->with('success', 'Producto eliminado.');
     }
+
+    /**
+     * Spec 001 · RF-15: borra en una sola acción los productos de ejemplo de la instalación.
+     * Es borrado suave (SoftDeletes): los pedidos de prueba conservan el nombre del producto.
+     */
+    public function borrarEjemplos()
+    {
+        $borrados = Producto::where('es_ejemplo', true)->delete();
+
+        return redirect()->route('productos.index')
+            ->with('success', "{$borrados} productos de ejemplo borrados.");
+    }
 }

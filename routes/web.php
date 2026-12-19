@@ -1,26 +1,27 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ClienteController;
-use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CategoriaController;
-use App\Http\Controllers\PedidoController;
-use App\Http\Controllers\RepartidorController;
+use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\ComprobanteController;
+use App\Http\Controllers\ConfiguracionController;
+use App\Http\Controllers\CuponController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntregaController;
+use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\PagoController;
+use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RepartidorController;
+use App\Http\Controllers\RepartidorPanelController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\UsuarioController;
-use App\Http\Controllers\ConfiguracionController;
-use App\Http\Controllers\ComprobanteController;
 use App\Http\Controllers\ZonaController;
-use App\Http\Controllers\InventarioController;
-use App\Http\Controllers\CuponController;
-use App\Http\Controllers\RepartidorPanelController;
-use App\Http\Controllers\BackupController;
+use Illuminate\Support\Facades\Route;
 
 // Redirect raíz al dashboard
-Route::get('/', fn() => redirect()->route('dashboard'));
+Route::get('/', fn () => redirect()->route('dashboard'));
 
 // Rutas autenticadas
 Route::middleware(['auth'])->group(function () {
@@ -37,6 +38,10 @@ Route::middleware(['auth'])->group(function () {
 
     // Productos y Categorías
     Route::middleware('can:ver productos')->group(function () {
+        // Spec 001 · RF-15: borrar de una vez los productos de ejemplo (solo administradores).
+        Route::post('/productos/ejemplos/borrar', [ProductoController::class, 'borrarEjemplos'])
+            ->name('productos.borrar-ejemplos')
+            ->middleware('role:super-admin|admin');
         Route::resource('productos', ProductoController::class);
         Route::resource('categorias', CategoriaController::class)->except(['create', 'edit', 'show']);
 
@@ -154,9 +159,9 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Perfil de usuario (Breeze)
-    Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [\App\Http\Controllers\ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';
