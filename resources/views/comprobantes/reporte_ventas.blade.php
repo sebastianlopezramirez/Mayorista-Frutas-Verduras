@@ -36,14 +36,14 @@
                 <td>{{ $p->created_at->format('d/m/Y H:i') }}</td>
                 <td>{{ $p->cliente->nombre ?? '—' }}</td>
                 <td>{{ ucfirst($p->tipo_pago) }}</td>
-                <td class="text-right">S/ {{ number_format($p->total, 2) }}</td>
+                <td class="text-right">@cop($p->total)</td>
             </tr>
             @endforeach
         </tbody>
         <tfoot>
             <tr>
                 <td colspan="4">TOTAL ({{ $totales['pedidos'] }} pedidos)</td>
-                <td class="text-right">S/ {{ number_format($totales['monto'], 2) }}</td>
+                <td class="text-right">@cop($totales['monto'])</td>
             </tr>
         </tfoot>
     </table>

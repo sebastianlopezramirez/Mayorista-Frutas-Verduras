@@ -88,7 +88,7 @@
                             <div class="producto-item border rounded-3 p-2" onclick="agregarProducto({{ $p->id }}, '{{ addslashes($p->nombre) }}', {{ $p->precio_final }})">
                                 <div class="d-flex justify-content-between">
                                     <span class="fw-semibold small">{{ $p->nombre }}</span>
-                                    <span class="text-primary fw-bold">S/ {{ number_format($p->precio_final, 2) }}</span>
+                                    <span class="text-primary fw-bold">@cop($p->precio_final)</span>
                                 </div>
                                 <div class="text-muted" style="font-size:0.75rem;">
                                     <code>{{ $p->codigo }}</code> · {{ $p->categoria?->nombre }}
@@ -134,28 +134,28 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Subtotal:</span>
-                        <strong id="resumenSubtotal">S/ 0.00</strong>
+                        <strong id="resumenSubtotal">$0</strong>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="text-muted">Delivery:</span>
                         <div class="d-flex align-items-center gap-2">
-                            <span>S/</span>
-                            <input type="number" step="0.50" name="costo_delivery" id="costoDelivery" value="{{ old('costo_delivery', 5) }}"
-                                class="form-control form-control-sm text-end" style="width:80px" min="0">
+                            <span>$</span>
+                            <input type="number" step="100" name="costo_delivery" id="costoDelivery" value="{{ old('costo_delivery', 0) }}"
+                                class="form-control form-control-sm text-end" style="width:110px" min="0">
                         </div>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <span class="text-muted">Descuento:</span>
                         <div class="d-flex align-items-center gap-2">
-                            <span>S/</span>
-                            <input type="number" step="0.50" name="descuento" id="descuento" value="{{ old('descuento', 0) }}"
-                                class="form-control form-control-sm text-end" style="width:80px" min="0">
+                            <span>$</span>
+                            <input type="number" step="100" name="descuento" id="descuento" value="{{ old('descuento', 0) }}"
+                                class="form-control form-control-sm text-end" style="width:110px" min="0">
                         </div>
                     </div>
                     <hr>
                     <div class="d-flex justify-content-between mb-1">
                         <span class="fw-bold fs-5">TOTAL:</span>
-                        <strong class="fs-5 text-primary" id="resumenTotal">S/ 0.00</strong>
+                        <strong class="fs-5 text-primary" id="resumenTotal">$0</strong>
                     </div>
                 </div>
             </div>
@@ -235,13 +235,13 @@ function agregarProducto(id, nombre, precio) {
                 <input type="hidden" name="items[${id}][precio]" value="${precio}">
                 <input type="hidden" name="items[${id}][notas]" value="">
             </td>
-            <td>S/ ${precio.toFixed(2)}</td>
+            <td>${cop(precio)}</td>
             <td>
                 <input type="number" name="items[${id}][cantidad]" id="qty_${id}" value="1" min="1"
                     class="form-control form-control-sm" style="width:65px"
                     onchange="cambiarCantidad(${id}, this.value)">
             </td>
-            <td id="sub_${id}">S/ ${precio.toFixed(2)}</td>
+            <td id="sub_${id}">${cop(precio)}</td>
             <td>
                 <button type="button" class="btn btn-sm btn-outline-danger" onclick="quitarItem(${id})">
                     <i class="bi bi-x"></i>
@@ -254,10 +254,15 @@ function agregarProducto(id, nombre, precio) {
     actualizarTotales();
 }
 
+// Spec 001 · RF-1: mismo formato que Moneda::cop en el servidor, p. ej. $12.500
+function cop(valor) {
+    return '$' + Math.round(valor).toLocaleString('es-CO');
+}
+
 function cambiarCantidad(id, qty) {
     items[id].cantidad = parseInt(qty) || 1;
     const sub = items[id].precio * items[id].cantidad;
-    document.getElementById('sub_' + id).textContent = 'S/ ' + sub.toFixed(2);
+    document.getElementById('sub_' + id).textContent = cop(sub);
     actualizarTotales();
 }
 
@@ -273,13 +278,13 @@ function quitarItem(id) {
 function actualizarTotales() {
     let subtotal = 0;
     for(const id in items) subtotal += items[id].precio * items[id].cantidad;
-    const delivery  = parseFloat(document.getElementById('costoDelivery').value) || 0;
-    const descuento = parseFloat(document.getElementById('descuento').value) || 0;
+    const delivery  = parseInt(document.getElementById('costoDelivery').value) || 0;
+    const descuento = parseInt(document.getElementById('descuento').value) || 0;
     const total = subtotal + delivery - descuento;
     const count = Object.keys(items).length;
 
-    document.getElementById('resumenSubtotal').textContent = 'S/ ' + subtotal.toFixed(2);
-    document.getElementById('resumenTotal').textContent    = 'S/ ' + total.toFixed(2);
+    document.getElementById('resumenSubtotal').textContent = cop(subtotal);
+    document.getElementById('resumenTotal').textContent    = cop(total);
     document.getElementById('contadorItems').textContent   = count + ' item' + (count !== 1 ? 's' : '');
 }
 

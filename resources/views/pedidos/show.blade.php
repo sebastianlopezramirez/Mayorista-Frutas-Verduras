@@ -75,18 +75,18 @@
                             @if($item->notas)<div class="text-muted small">{{ $item->notas }}</div>@endif
                         </td>
                         <td class="text-center"><span class="badge bg-light text-dark border">x{{ $item->cantidad }}</span></td>
-                        <td class="text-end">S/ {{ number_format($item->precio_unitario, 2) }}</td>
-                        <td class="text-end pe-3 fw-semibold">S/ {{ number_format($item->subtotal, 2) }}</td>
+                        <td class="text-end">@cop($item->precio_unitario)</td>
+                        <td class="text-end pe-3 fw-semibold">@cop($item->subtotal)</td>
                     </tr>
                     @endforeach
                     </tbody>
                     <tfoot class="table-light fw-bold">
-                        <tr><td colspan="3" class="text-end ps-3">Subtotal:</td><td class="text-end pe-3">S/ {{ number_format($pedido->subtotal, 2) }}</td></tr>
-                        <tr><td colspan="3" class="text-end">Delivery:</td><td class="text-end pe-3">S/ {{ number_format($pedido->costo_delivery, 2) }}</td></tr>
+                        <tr><td colspan="3" class="text-end ps-3">Subtotal:</td><td class="text-end pe-3">@cop($pedido->subtotal)</td></tr>
+                        <tr><td colspan="3" class="text-end">Delivery:</td><td class="text-end pe-3">@cop($pedido->costo_delivery)</td></tr>
                         @if($pedido->descuento > 0)
-                        <tr class="text-danger"><td colspan="3" class="text-end">Descuento:</td><td class="text-end pe-3">- S/ {{ number_format($pedido->descuento, 2) }}</td></tr>
+                        <tr class="text-danger"><td colspan="3" class="text-end">Descuento:</td><td class="text-end pe-3">- @cop($pedido->descuento)</td></tr>
                         @endif
-                        <tr class="table-primary"><td colspan="3" class="text-end fs-5">TOTAL:</td><td class="text-end pe-3 fs-5">S/ {{ number_format($pedido->total, 2) }}</td></tr>
+                        <tr class="table-primary"><td colspan="3" class="text-end fs-5">TOTAL:</td><td class="text-end pe-3 fs-5">@cop($pedido->total)</td></tr>
                     </tfoot>
                 </table>
             </div>
@@ -216,10 +216,10 @@
             </div>
             <div class="card-body">
                 <div class="mb-2 small"><strong>Método:</strong> {{ ucfirst($pedido->tipo_pago) }}</div>
-                <div class="mb-2 small"><strong>Total:</strong> S/ {{ number_format($pedido->total, 2) }}</div>
+                <div class="mb-2 small"><strong>Total:</strong> @cop($pedido->total)</div>
                 @if($pedido->pagos->isNotEmpty())
                 @foreach($pedido->pagos as $pago)
-                <div class="small text-success"><i class="bi bi-check-circle me-1"></i>Pagado S/ {{ number_format($pago->monto, 2) }} — {{ $pago->fecha_pago->format('d/m H:i') }}</div>
+                <div class="small text-success"><i class="bi bi-check-circle me-1"></i>Pagado @cop($pago->monto) — {{ $pago->fecha_pago->format('d/m H:i') }}</div>
                 @endforeach
                 @endif
                 @if($pedido->estado_pago !== 'pagado')

@@ -76,20 +76,20 @@
             <tr>
                 <td>{{ $i->cantidad }}</td>
                 <td>{{ $i->nombre_producto }}@if($i->notas)<br><small style="color:#888">{{ $i->notas }}</small>@endif</td>
-                <td class="text-right">S/ {{ number_format($i->precio_unitario, 2) }}</td>
-                <td class="text-right">S/ {{ number_format($i->subtotal, 2) }}</td>
+                <td class="text-right">@cop($i->precio_unitario)</td>
+                <td class="text-right">@cop($i->subtotal)</td>
             </tr>
             @endforeach
         </tbody>
     </table>
 
     <table class="totals">
-        <tr><td>Subtotal:</td><td class="text-right">S/ {{ number_format($pedido->subtotal,2) }}</td></tr>
-        <tr><td>Delivery:</td><td class="text-right">S/ {{ number_format($pedido->costo_delivery,2) }}</td></tr>
+        <tr><td>Subtotal:</td><td class="text-right">@cop($pedido->subtotal)</td></tr>
+        <tr><td>Delivery:</td><td class="text-right">@cop($pedido->costo_delivery)</td></tr>
         @if($pedido->descuento > 0)
-        <tr><td>Descuento:</td><td class="text-right">- S/ {{ number_format($pedido->descuento,2) }}</td></tr>
+        <tr><td>Descuento:</td><td class="text-right">- @cop($pedido->descuento)</td></tr>
         @endif
-        <tr class="total"><td>TOTAL:</td><td class="text-right">S/ {{ number_format($pedido->total,2) }}</td></tr>
+        <tr class="total"><td>TOTAL:</td><td class="text-right">@cop($pedido->total)</td></tr>
     </table>
 
     <div style="clear:both"></div>

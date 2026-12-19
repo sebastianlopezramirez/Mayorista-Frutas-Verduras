@@ -93,7 +93,7 @@
                                 <span class="text-muted small">Sin asignar</span>
                             @endif
                         </td>
-                        <td><strong>S/ {{ number_format($pedido->total, 2) }}</strong></td>
+                        <td><strong>@cop($pedido->total)</strong></td>
                         <td>
                             <span class="badge bg-{{ $pedido->estado_pago === 'pagado' ? 'success' : ($pedido->estado_pago === 'parcial' ? 'warning' : 'danger') }}">
                                 {{ ucfirst($pedido->estado_pago) }}

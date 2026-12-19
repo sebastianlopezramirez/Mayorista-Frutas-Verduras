@@ -41,7 +41,7 @@
         <tr>
             <td>{{ $i->cantidad }}</td>
             <td>{{ $i->nombre_producto }}</td>
-            <td class="right">{{ number_format($i->subtotal, 2) }}</td>
+            <td class="right">@cop($i->subtotal)</td>
         </tr>
         @if($i->notas)<tr><td colspan="3" style="font-size:9px; color:#555">  > {{ $i->notas }}</td></tr>@endif
         @endforeach
@@ -49,12 +49,12 @@
 
     <hr>
     <table>
-        <tr><td>Subtotal</td><td class="right">S/ {{ number_format($pedido->subtotal, 2) }}</td></tr>
-        <tr><td>Delivery</td><td class="right">S/ {{ number_format($pedido->costo_delivery, 2) }}</td></tr>
+        <tr><td>Subtotal</td><td class="right">@cop($pedido->subtotal)</td></tr>
+        <tr><td>Delivery</td><td class="right">@cop($pedido->costo_delivery)</td></tr>
         @if($pedido->descuento > 0)
-        <tr><td>Descuento</td><td class="right">- S/ {{ number_format($pedido->descuento, 2) }}</td></tr>
+        <tr><td>Descuento</td><td class="right">- @cop($pedido->descuento)</td></tr>
         @endif
-        <tr class="bold lg"><td>TOTAL</td><td class="right">S/ {{ number_format($pedido->total, 2) }}</td></tr>
+        <tr class="bold lg"><td>TOTAL</td><td class="right">@cop($pedido->total)</td></tr>
     </table>
 
     <hr>

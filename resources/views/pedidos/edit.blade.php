@@ -68,10 +68,10 @@
                 <div class="card-header">Resumen</div>
                 <div class="card-body">
                     <table class="table table-sm mb-0">
-                        <tr><td>Subtotal</td><td class="text-end">S/ {{ number_format($pedido->subtotal,2) }}</td></tr>
-                        <tr><td>Delivery</td><td class="text-end">S/ {{ number_format($pedido->costo_delivery,2) }}</td></tr>
-                        <tr><td>Descuento</td><td class="text-end">- S/ {{ number_format($pedido->descuento,2) }}</td></tr>
-                        <tr class="fw-bold border-top"><td>Total</td><td class="text-end">S/ {{ number_format($pedido->total,2) }}</td></tr>
+                        <tr><td>Subtotal</td><td class="text-end">@cop($pedido->subtotal)</td></tr>
+                        <tr><td>Delivery</td><td class="text-end">@cop($pedido->costo_delivery)</td></tr>
+                        <tr><td>Descuento</td><td class="text-end">- @cop($pedido->descuento)</td></tr>
+                        <tr class="fw-bold border-top"><td>Total</td><td class="text-end">@cop($pedido->total)</td></tr>
                     </table>
                 </div>
             </div>
