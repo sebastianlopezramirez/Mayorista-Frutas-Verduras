@@ -1,4 +1,4 @@
-﻿---
+---
 tipo: tareas
 spec: "001"
 estado: en curso
