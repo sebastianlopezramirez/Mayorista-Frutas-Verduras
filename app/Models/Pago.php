@@ -31,14 +31,19 @@ class Pago extends Model
         return $this->belongsTo(User::class, 'registrado_por');
     }
 
+    /** Spec 001 · RF-5: únicos medios de pago (clave => etiqueta). */
+    public const METODOS = [
+        'efectivo' => 'Efectivo',
+        'transferencia' => 'Transferencia',
+        'wompi' => 'Wompi',
+    ];
+
     public function getMetodoIconoAttribute(): string
     {
         return match($this->metodo) {
             'efectivo'     => 'bi-cash-coin',
-            'tarjeta'      => 'bi-credit-card',
             'transferencia'=> 'bi-bank',
-            'yape'         => 'bi-phone',
-            'plin'         => 'bi-phone-fill',
+            'wompi'        => 'bi-credit-card',
             default        => 'bi-wallet2',
         };
     }

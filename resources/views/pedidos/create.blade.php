@@ -166,7 +166,7 @@
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Método de Pago *</label>
                         <select name="tipo_pago" class="form-select" required>
-                            @foreach(['efectivo'=>'💵 Efectivo','tarjeta'=>'💳 Tarjeta','transferencia'=>'🏦 Transferencia','yape'=>'📱 Yape','plin'=>'📱 Plin'] as $val=>$lbl)
+                            @foreach(\App\Models\Pago::METODOS as $val=>$lbl)
                             <option value="{{ $val }}" {{ old('tipo_pago')===$val?'selected':'' }}>{{ $lbl }}</option>
                             @endforeach
                         </select>

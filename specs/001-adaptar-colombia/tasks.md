@@ -19,7 +19,7 @@ Cada tarea: test primero, `php artisan test` en verde, commit y PARAR. Orden por
 - [x] T7. Reemplazar "S/" por `@cop()` en el resto de vistas (dashboard, productos, clientes, repartidores, reportes, zonas, cupones, inventario). (RF-1, RF-4) Hecho cuando: 0 apariciones de "S/" en `resources/views`.
 
 **Bloque C Â· Pagos y clientes**
-- [ ] T8. MÃ©todos de pago efectivo, transferencia y Wompi: migraciÃ³n de enums + validaciÃ³n en `PagoController` y `PedidoController` + selects de las vistas. (RF-5, RF-6) Hecho cuando: `PagoMetodoTest` en verde (acepta los 3, rechaza yape).
+- [x] T8. MÃ©todos de pago efectivo, transferencia y Wompi: migraciÃ³n de enums + validaciÃ³n en `PagoController` y `PedidoController` + selects de las vistas. (RF-5, RF-6) Hecho cuando: `PagoMetodoTest` en verde (acepta los 3, rechaza yape).
 - [ ] T9. Clientes: migraciÃ³n `cedula` opcional, `telefono` Ãºnico, ciudad Envigado; validaciÃ³n de celular y cÃ©dula. (RF-7, RF-8, RF-9) Hecho cuando: `ClienteRegistroTest` (cÃ©dula opcional, celular invÃ¡lido, cÃ©dula invÃ¡lida) en verde.
 - [ ] T10. `ClienteService::registrarORecuperar` + aviso "Ya tienes cuenta con este celular". (RF-16) Hecho cuando: `ClienteRegistroTest::celular_repetido_recupera_cliente` en verde.
 

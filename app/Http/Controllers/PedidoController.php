@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pago;
 use App\Models\Pedido;
 use App\Models\Cliente;
 use App\Models\Producto;
 use App\Models\Repartidor;
 use App\Models\PedidoItem;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 
 class PedidoController extends Controller
@@ -53,7 +55,7 @@ class PedidoController extends Controller
         $request->validate([
             'cliente_id'        => 'required|exists:clientes,id',
             'direccion_entrega' => 'required|string',
-            'tipo_pago'         => 'required|in:efectivo,tarjeta,transferencia,yape,plin',
+            'tipo_pago'         => ['required', Rule::in(array_keys(Pago::METODOS))],
             'costo_delivery'    => 'required|numeric|min:0',
             'descuento'         => 'nullable|numeric|min:0',
             'items'             => 'required|array|min:1',

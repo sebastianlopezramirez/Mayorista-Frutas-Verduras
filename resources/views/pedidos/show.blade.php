@@ -232,8 +232,8 @@
                         @csrf
                         <input type="hidden" name="pedido_id" value="{{ $pedido->id }}">
                         <select name="metodo" class="form-select form-select-sm mb-2">
-                            @foreach(['efectivo','tarjeta','transferencia','yape','plin'] as $m)
-                            <option value="{{ $m }}" {{ $pedido->tipo_pago === $m ? 'selected' : '' }}>{{ ucfirst($m) }}</option>
+                            @foreach(\App\Models\Pago::METODOS as $m => $etiqueta)
+                            <option value="{{ $m }}" {{ $pedido->tipo_pago === $m ? 'selected' : '' }}>{{ $etiqueta }}</option>
                             @endforeach
                         </select>
                         <input type="number" step="1" name="monto" value="{{ $pedido->total }}" class="form-control form-control-sm mb-2" placeholder="Monto" required>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pago;
 use App\Models\Pedido;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 
 class PagoController extends Controller
@@ -35,7 +36,7 @@ class PagoController extends Controller
     {
         $request->validate([
             'pedido_id'         => 'required|exists:pedidos,id',
-            'metodo'            => 'required|in:efectivo,tarjeta,transferencia,yape,plin,otro',
+            'metodo'            => ['required', Rule::in(array_keys(Pago::METODOS))],
             'monto'             => 'required|numeric|min:0.01',
             'vuelto'            => 'nullable|numeric|min:0',
             'referencia'        => 'nullable|string|max:60',

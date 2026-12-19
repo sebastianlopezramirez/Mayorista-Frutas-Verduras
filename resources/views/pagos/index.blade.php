@@ -51,8 +51,8 @@
             <div class="col-md-2">
                 <select name="metodo" class="form-select">
                     <option value="">Todos los métodos</option>
-                    @foreach(['efectivo','tarjeta','transferencia','yape','plin'] as $m)
-                    <option value="{{ $m }}" {{ request('metodo')===$m?'selected':'' }}>{{ ucfirst($m) }}</option>
+                    @foreach(\App\Models\Pago::METODOS as $m => $etiqueta)
+                    <option value="{{ $m }}" {{ request('metodo')===$m?'selected':'' }}>{{ $etiqueta }}</option>
                     @endforeach
                 </select>
             </div>
