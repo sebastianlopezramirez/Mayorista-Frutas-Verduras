@@ -8,7 +8,7 @@ actualizado: 2026-12-19
 Cada tarea: test primero, `php artisan test` en verde, commit y PARAR. Orden por dependencia.
 
 **Bloque A · Base**
-- [ ] T1. Arreglar el test de ejemplo: `/` redirige al login. (RF: —) Hecho cuando: `php artisan test` 2 de 2 en verde.
+- [x] T1. Arreglar el test de ejemplo: `/` redirige al login. (RF: —) Hecho cuando: `php artisan test` 2 de 2 en verde.
 - [ ] T2. Zona horaria `America/Bogota` en `config/app.php` y `.env.example`. (RF-3) Hecho cuando: `HoraTest` en verde (pedido de las 11:30 p. m. queda en la fecha de Colombia).
 - [ ] T3. `PrecioService`: `precioCliente` (techo a la centena) y `totalPedido` (suma exacta). (RF-13, RF-14) Hecho cuando: `PrecioServiceTest` en verde con 2873→2900, 2900→2900, 40→100 y total exacto.
 
