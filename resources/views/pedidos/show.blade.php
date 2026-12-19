@@ -87,7 +87,7 @@
                     </tbody>
                     <tfoot class="table-light fw-bold">
                         <tr><td colspan="3" class="text-end ps-3">Subtotal:</td><td class="text-end pe-3">@cop($pedido->subtotal)</td></tr>
-                        <tr><td colspan="3" class="text-end">Delivery:</td><td class="text-end pe-3">@cop($pedido->costo_delivery)</td></tr>
+                        <tr><td colspan="3" class="text-end">Domicilio:</td><td class="text-end pe-3">@cop($pedido->costo_delivery)</td></tr>
                         @if($pedido->descuento > 0)
                         <tr class="text-danger"><td colspan="3" class="text-end">Descuento:</td><td class="text-end pe-3">- @cop($pedido->descuento)</td></tr>
                         @endif

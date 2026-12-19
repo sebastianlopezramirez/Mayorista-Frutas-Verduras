@@ -81,6 +81,7 @@
                 <div class="card-header"><i class="bi bi-grid me-2 text-primary"></i>Agregar Productos</div>
                 <div class="card-body">
                     <!-- Búsqueda de productos -->
+                    <div class="alert alert-info py-2 small mb-2"><i class="bi bi-info-circle me-1"></i>Los valores de cada producto están dados <strong>por libra</strong> (500 g). La cantidad del pedido también va en libras.</div>
                     <input type="text" id="buscarProducto" class="form-control mb-3" placeholder="🔍 Buscar producto por nombre o código...">
                     <div class="row g-2 mb-3" id="listaProductos">
                         @foreach($productos as $p)
@@ -88,7 +89,7 @@
                             <div class="producto-item border rounded-3 p-2" onclick="agregarProducto({{ $p->id }}, '{{ addslashes($p->nombre) }}', {{ $p->precio_final }})">
                                 <div class="d-flex justify-content-between">
                                     <span class="fw-semibold small">{{ $p->nombre }}</span>
-                                    <span class="text-primary fw-bold">@cop($p->precio_final)</span>
+                                    <span class="text-primary fw-bold">@cop($p->precio_final)<small class="text-muted fw-normal">/lb</small></span>
                                 </div>
                                 <div class="text-muted" style="font-size:0.75rem;">
                                     <code>{{ $p->codigo }}</code> · {{ $p->categoria?->nombre }}
@@ -111,8 +112,8 @@
                         <table class="table mb-0">
                             <thead><tr>
                                 <th class="ps-3">Producto</th>
-                                <th>Precio Unit.</th>
-                                <th width="100">Cantidad</th>
+                                <th>Precio por libra</th>
+                                <th width="110">Libras</th>
                                 <th>Subtotal</th>
                                 <th></th>
                             </tr></thead>
@@ -137,7 +138,7 @@
                         <strong id="resumenSubtotal">$0</strong>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted">Delivery:</span>
+                        <span class="text-muted">Domicilio:</span>
                         <div class="d-flex align-items-center gap-2">
                             <span>$</span>
                             <input type="number" step="100" name="costo_delivery" id="costoDelivery" value="{{ old('costo_delivery', 0) }}"
@@ -235,11 +236,11 @@ function agregarProducto(id, nombre, precio) {
                 <input type="hidden" name="items[${id}][precio]" value="${precio}">
                 <input type="hidden" name="items[${id}][notas]" value="">
             </td>
-            <td>${cop(precio)}</td>
+            <td>${cop(precio)}/lb</td>
             <td>
                 <input type="number" name="items[${id}][cantidad]" id="qty_${id}" value="1" min="1"
                     class="form-control form-control-sm" style="width:65px"
-                    onchange="cambiarCantidad(${id}, this.value)">
+                    onchange="cambiarCantidad(${id}, this.value)"> <small class="text-muted">lb</small>
             </td>
             <td id="sub_${id}">${cop(precio)}</td>
             <td>
