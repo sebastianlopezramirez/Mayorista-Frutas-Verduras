@@ -33,8 +33,14 @@
                             <input type="text" name="apellido" value="{{ old('apellido', $cliente->apellido) }}" class="form-control">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Teléfono *</label>
-                            <input type="text" name="telefono" value="{{ old('telefono', $cliente->telefono) }}" class="form-control" required>
+                            <label class="form-label fw-semibold">Cédula <small class="text-muted">(opcional)</small></label>
+                            <input type="text" name="cedula" value="{{ old('cedula', $cliente->cedula) }}" class="form-control @error('cedula') is-invalid @enderror" inputmode="numeric" placeholder="Ej: 1036123456">
+                            @error('cedula')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Celular *</label>
+                            <input type="text" name="telefono" value="{{ old('telefono', $cliente->telefono) }}" class="form-control @error('telefono') is-invalid @enderror" inputmode="numeric" required>
+                            @error('telefono')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Teléfono Alt.</label>

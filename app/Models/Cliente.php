@@ -2,16 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Cliente extends Model
 {
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'nombre', 'apellido', 'email', 'telefono', 'telefono_alt',
+        'nombre', 'apellido', 'cedula', 'email', 'telefono', 'telefono_alt',
         'direccion', 'referencia', 'ciudad', 'distrito',
         'latitud', 'longitud', 'tipo', 'notas', 'activo',
     ];
@@ -29,7 +29,7 @@ class Cliente extends Model
 
     public function getNombreCompletoAttribute(): string
     {
-        return trim($this->nombre . ' ' . $this->apellido);
+        return trim($this->nombre.' '.$this->apellido);
     }
 
     public function getTotalPedidosAttribute(): int

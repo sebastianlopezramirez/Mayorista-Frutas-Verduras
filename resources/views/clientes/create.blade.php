@@ -33,8 +33,13 @@
                             <input type="text" name="apellido" value="{{ old('apellido') }}" class="form-control @error('apellido') is-invalid @enderror">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Teléfono Principal <span class="text-danger">*</span></label>
-                            <input type="text" name="telefono" value="{{ old('telefono') }}" class="form-control @error('telefono') is-invalid @enderror" required>
+                            <label class="form-label fw-semibold">Cédula <small class="text-muted">(opcional)</small></label>
+                            <input type="text" name="cedula" value="{{ old('cedula') }}" class="form-control @error('cedula') is-invalid @enderror" inputmode="numeric" placeholder="Ej: 1036123456">
+                            @error('cedula')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Celular <span class="text-danger">*</span></label>
+                            <input type="text" name="telefono" value="{{ old('telefono') }}" class="form-control @error('telefono') is-invalid @enderror" inputmode="numeric" placeholder="Ej: 3001234567" required>
                             @error('telefono')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6">
@@ -73,11 +78,11 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Distrito</label>
-                            <input type="text" name="distrito" value="{{ old('distrito') }}" class="form-control" placeholder="Ej: Miraflores">
+                            <input type="text" name="distrito" value="{{ old('distrito') }}" class="form-control" placeholder="Ej: El Poblado, Zúñiga">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Ciudad</label>
-                            <input type="text" name="ciudad" value="{{ old('ciudad', 'Lima') }}" class="form-control">
+                            <input type="text" name="ciudad" value="{{ old('ciudad', 'Envigado') }}" class="form-control">
                         </div>
                     </div>
                 </div>
