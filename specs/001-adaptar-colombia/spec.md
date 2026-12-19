@@ -3,8 +3,8 @@ tipo: spec
 spec: "001"
 nombre: Adaptar CRM Delivery a Colombia
 objetivo: "Que el sistema trabaje en COP, hora de Bogotá, medios de pago, datos y textos de Colombia, y acepte pedidos por libra"
-fase: 3
-fase_nombre: Plan
+fase: 4
+fase_nombre: Tareas
 estado: aprobada
 etapa: 0
 entrega: 
