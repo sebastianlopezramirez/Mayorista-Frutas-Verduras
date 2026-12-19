@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Producto;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -51,5 +52,19 @@ class MonedaTest extends TestCase
         ]);
 
         $this->assertSame(2900, Producto::first()->precio);
+    }
+
+    /** RF-1: formato $12.500 (signo $, punto de miles, sin decimales). */
+    public function test_formatea_cop_sin_decimales(): void
+    {
+        $this->assertSame('$12.500', Blade::render('@cop(12500)'));
+        $this->assertSame('$2.900', Blade::render('@cop(2900)'));
+        $this->assertSame('$1.500.000', Blade::render('@cop(1500000)'));
+        $this->assertSame('$900', Blade::render('@cop(900)'));
+    }
+
+    public function test_un_valor_vacio_se_muestra_como_cero(): void
+    {
+        $this->assertSame('$0', Blade::render('@cop($valor)', ['valor' => null]));
     }
 }
