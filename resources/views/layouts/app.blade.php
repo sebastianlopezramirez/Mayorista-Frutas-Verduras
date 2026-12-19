@@ -22,7 +22,7 @@
         /* SIDEBAR */
         #sidebar {
             width: var(--sidebar-width);
-            min-height: 100vh;
+            height: 100vh;   /* alto fijo para que el menú haga scroll (con min-height nunca bajaba) */
             background: var(--sidebar-bg);
             position: fixed;
             top: 0; left: 0;
