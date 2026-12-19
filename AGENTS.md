@@ -19,7 +19,7 @@ App de pedidos programados de frutas, verduras y granos para hogares de Envigado
 - Tests: `php artisan test` (SQLite en memoria; no necesita MySQL)
 - Estilo: `.\vendor\bin\pint --test` (revisar) · `.\vendor\bin\pint` (corregir solo archivos tocados por la tarea)
 - Migraciones: `php artisan migrate --pretend` (MySQL 8.4 local, BD `delivery_crm`; servicio `MySQL84` en modo manual: `Start-Service MySQL84` como admin si no conecta)
-- Ejecutar: `php artisan serve`
+- Ejecutar: `php artisan serve --no-reload` (en este Windows con PHP de Herd, sin `--no-reload` falla con "Failed to listen … (reason: ?)"; si cambias `.env`, reinicia el servidor)
 - Repo remoto (privado): https://github.com/sebastianlopezramirez/Mayorista-Frutas-Verduras · rama `main`
 - Git: **siempre desde la terminal de Windows**, nunca desde la VM de Linux (deja `.git/index.lock`).
 
