@@ -15,8 +15,8 @@ class Zona extends Model
     ];
 
     protected $casts = [
-        'costo_delivery'      => 'decimal:2',
-        'monto_minimo_pedido' => 'decimal:2',
+        'costo_delivery'      => 'integer',
+        'monto_minimo_pedido' => 'integer',
         'activo'              => 'boolean',
     ];
 

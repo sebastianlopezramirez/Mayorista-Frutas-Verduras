@@ -19,10 +19,10 @@ class Pedido extends Model
     ];
 
     protected $casts = [
-        'subtotal' => 'decimal:2',
-        'costo_delivery' => 'decimal:2',
-        'descuento' => 'decimal:2',
-        'total' => 'decimal:2',
+        'subtotal' => 'integer',
+        'costo_delivery' => 'integer',
+        'descuento' => 'integer',
+        'total' => 'integer',
         'fecha_programada' => 'datetime',
         'fecha_entrega' => 'datetime',
     ];

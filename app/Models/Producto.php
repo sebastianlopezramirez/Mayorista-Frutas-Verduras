@@ -17,8 +17,8 @@ class Producto extends Model
     ];
 
     protected $casts = [
-        'precio' => 'decimal:2',
-        'precio_delivery' => 'decimal:2',
+        'precio' => 'integer',
+        'precio_delivery' => 'integer',
         'disponible' => 'boolean',
         'activo' => 'boolean',
     ];

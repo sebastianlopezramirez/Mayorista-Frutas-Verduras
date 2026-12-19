@@ -18,7 +18,7 @@ class MovimientoStock extends Model
         'cantidad'        => 'integer',
         'stock_anterior'  => 'integer',
         'stock_nuevo'     => 'integer',
-        'costo_unitario'  => 'decimal:2',
+        'costo_unitario'  => 'integer',
     ];
 
     public function producto() { return $this->belongsTo(Producto::class); }

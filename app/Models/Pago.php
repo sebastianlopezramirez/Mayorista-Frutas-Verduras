@@ -16,8 +16,8 @@ class Pago extends Model
     ];
 
     protected $casts = [
-        'monto'      => 'decimal:2',
-        'vuelto'     => 'decimal:2',
+        'monto'      => 'integer',
+        'vuelto'     => 'integer',
         'fecha_pago' => 'datetime',
     ];
 

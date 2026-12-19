@@ -17,8 +17,8 @@ class Cupon extends Model
 
     protected $casts = [
         'valor'             => 'decimal:2',
-        'monto_minimo'      => 'decimal:2',
-        'descuento_maximo'  => 'decimal:2',
+        'monto_minimo'      => 'integer',
+        'descuento_maximo'  => 'integer',
         'valido_desde'      => 'date',
         'valido_hasta'      => 'date',
         'solo_primer_pedido'=> 'boolean',
