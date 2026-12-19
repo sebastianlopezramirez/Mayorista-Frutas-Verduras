@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class PedidoItem extends Model
 {
@@ -11,11 +11,12 @@ class PedidoItem extends Model
 
     protected $fillable = [
         'pedido_id', 'producto_id', 'nombre_producto',
-        'precio_unitario', 'cantidad', 'subtotal', 'notas',
+        'precio_unitario', 'cantidad', 'gramos', 'subtotal', 'notas',
     ];
 
     protected $casts = [
         'precio_unitario' => 'integer',
+        'gramos' => 'integer',
         'subtotal' => 'integer',
     ];
 
@@ -27,5 +28,22 @@ class PedidoItem extends Model
     public function producto()
     {
         return $this->belongsTo(Producto::class);
+    }
+
+    /**
+     * Spec 001 · RF-10/RF-11: cantidad legible para el cliente.
+     * 1.000 g → "2 lb" · 750 g → "750 g" · sin gramos → "3 und".
+     */
+    public function getCantidadTextoAttribute(): string
+    {
+        if (! $this->gramos) {
+            return $this->cantidad.' und';
+        }
+
+        if ($this->gramos % 500 === 0) {
+            return ($this->gramos / 500).' lb';
+        }
+
+        return number_format($this->gramos, 0, ',', '.').' g';
     }
 }

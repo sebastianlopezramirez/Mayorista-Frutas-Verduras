@@ -42,9 +42,14 @@
             </button>
             <ul class="dropdown-menu">
                 <li><a class="dropdown-item" target="_blank" href="{{ route('pedidos.ticket', $pedido) }}"><i class="bi bi-receipt me-2"></i>Ticket 80mm</a></li>
-                <li><a class="dropdown-item" target="_blank" href="{{ route('pedidos.comprobante', $pedido) }}"><i class="bi bi-file-earmark-pdf me-2"></i>Comprobante A4</a></li>
+                <li><a class="dropdown-item" target="_blank" href="{{ route('pedidos.comprobante', $pedido) }}"><i class="bi bi-file-earmark-pdf me-2"></i>Comprobante de pedido</a></li>
             </ul>
         </div>
+        @if($linkComprobante)
+        <a href="{{ $linkComprobante }}" target="_blank" rel="noopener" class="btn btn-outline-success" title="Enviar el comprobante al cliente por WhatsApp">
+            <i class="bi bi-whatsapp me-1"></i>Compartir comprobante
+        </a>
+        @endif
         @if($pedido->cliente && $pedido->cliente->telefono)
         <button class="btn btn-success" onclick="notificarWhatsapp()" title="Avisar al cliente por WhatsApp">
             <i class="bi bi-whatsapp me-1"></i>Notificar
@@ -74,7 +79,7 @@
                         <td class="ps-3">{{ $item->nombre_producto }}
                             @if($item->notas)<div class="text-muted small">{{ $item->notas }}</div>@endif
                         </td>
-                        <td class="text-center"><span class="badge bg-light text-dark border">x{{ $item->cantidad }}</span></td>
+                        <td class="text-center"><span class="badge bg-light text-dark border">{{ $item->cantidad_texto }}</span></td>
                         <td class="text-end">@cop($item->precio_unitario)</td>
                         <td class="text-end pe-3 fw-semibold">@cop($item->subtotal)</td>
                     </tr>
@@ -287,28 +292,3 @@ function notificarWhatsapp() {
 </script>
 @endpush
 @endsection
-                @if($pedido->fecha_entrega)<div class="mb-1"><strong>Entregado:</strong> {{ $pedido->fecha_entrega->format('d/m H:i') }}</div>@endif
-                @if($pedido->notas)<div class="mb-1"><strong>Notas:</strong> {{ $pedido->notas }}</div>@endif
-                @if($pedido->motivo_cancelacion)<div class="text-danger"><strong>Cancelación:</strong> {{ $pedido->motivo_cancelacion }}</div>@endif
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal cambiar estado -->
-<form id="formEstado" method="POST" action="{{ route('pedidos.cambiar-estado', $pedido) }}">
-    @csrf
-    <input type="hidden" name="estado" id="nuevoEstado">
-</form>
-@endsection
-
-@push('scripts')
-<script>
-function cambiarEstado(estado) {
-    if(confirm('¿Cambiar el estado del pedido a: ' + estado.replace(/_/g,' ').toUpperCase() + '?')) {
-        document.getElementById('nuevoEstado').value = estado;
-        document.getElementById('formEstado').submit();
-    }
-}
-</script>
-@endpush

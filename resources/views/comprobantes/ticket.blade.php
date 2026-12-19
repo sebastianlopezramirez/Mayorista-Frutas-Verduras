@@ -17,7 +17,6 @@
 </head>
 <body>
     <div class="center bold lg">{{ $empresa['nombre'] }}</div>
-    @if($empresa['ruc'])<div class="center">RUC: {{ $empresa['ruc'] }}</div>@endif
     @if($empresa['direccion'])<div class="center">{{ $empresa['direccion'] }}</div>@endif
     @if($empresa['telefono'])<div class="center">Tel: {{ $empresa['telefono'] }}</div>@endif
 
@@ -39,7 +38,7 @@
         </tr>
         @foreach($pedido->items as $i)
         <tr>
-            <td>{{ $i->cantidad }}</td>
+            <td>{{ $i->cantidad_texto }}</td>
             <td>{{ $i->nombre_producto }}</td>
             <td class="right">@cop($i->subtotal)</td>
         </tr>

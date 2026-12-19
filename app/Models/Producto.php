@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Producto extends Model
 {
@@ -12,11 +12,17 @@ class Producto extends Model
 
     protected $fillable = [
         'categoria_id', 'codigo', 'nombre', 'descripcion',
-        'precio', 'precio_delivery', 'imagen', 'unidad',
+        'precio', 'precio_delivery', 'imagen', 'unidad', 'paso_gramos',
         'stock', 'disponible', 'activo',
     ];
 
+    /** RF-11: un paso de 1 libra mientras no se diga otra cosa. */
+    protected $attributes = [
+        'paso_gramos' => 500,
+    ];
+
     protected $casts = [
+        'paso_gramos' => 'integer',
         'precio' => 'integer',
         'precio_delivery' => 'integer',
         'disponible' => 'boolean',
@@ -36,14 +42,15 @@ class Producto extends Model
     public function getImagenUrlAttribute(): string
     {
         if ($this->imagen) {
-            return asset('storage/' . $this->imagen);
+            return asset('storage/'.$this->imagen);
         }
+
         return asset('img/producto-default.png');
     }
 
-    public function getPrecioFinalAttribute(): float
+    public function getPrecioFinalAttribute(): int
     {
-        return $this->precio_delivery ?? $this->precio;
+        return (int) ($this->precio_delivery ?? $this->precio);
     }
 
     public function scopeDisponibles($query)

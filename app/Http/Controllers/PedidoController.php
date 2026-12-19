@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cliente;
 use App\Models\Pago;
 use App\Models\Pedido;
-use App\Models\Cliente;
+use App\Models\PedidoItem;
 use App\Models\Producto;
 use App\Models\Repartidor;
-use App\Models\PedidoItem;
+use App\Services\NotificacionService;
+use App\Services\PrecioService;
+use App\Services\StockService;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class PedidoController extends Controller
 {
@@ -22,7 +25,7 @@ class PedidoController extends Controller
             $b = $request->buscar;
             $query->where(function ($q) use ($b) {
                 $q->where('numero', 'like', "%{$b}%")
-                  ->orWhereHas('cliente', fn($c) => $c->where('nombre', 'like', "%{$b}%")->orWhere('telefono', 'like', "%{$b}%"));
+                    ->orWhereHas('cliente', fn ($c) => $c->where('nombre', 'like', "%{$b}%")->orWhere('telefono', 'like', "%{$b}%"));
             });
         }
         if ($request->filled('estado')) {
@@ -35,7 +38,7 @@ class PedidoController extends Controller
             $query->where('repartidor_id', $request->repartidor_id);
         }
 
-        $pedidos      = $query->latest()->paginate(20)->withQueryString();
+        $pedidos = $query->latest()->paginate(20)->withQueryString();
         $repartidores = Repartidor::activos()->get();
 
         return view('pedidos.index', compact('pedidos', 'repartidores'));
@@ -43,8 +46,8 @@ class PedidoController extends Controller
 
     public function create()
     {
-        $clientes     = Cliente::activos()->orderBy('nombre')->get();
-        $productos    = Producto::disponibles()->with('categoria')->orderBy('nombre')->get();
+        $clientes = Cliente::activos()->orderBy('nombre')->get();
+        $productos = Producto::disponibles()->with('categoria')->orderBy('nombre')->get();
         $repartidores = Repartidor::disponibles()->get();
 
         return view('pedidos.create', compact('clientes', 'productos', 'repartidores'));
@@ -53,14 +56,14 @@ class PedidoController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'cliente_id'        => 'required|exists:clientes,id',
+            'cliente_id' => 'required|exists:clientes,id',
             'direccion_entrega' => 'required|string',
-            'tipo_pago'         => ['required', Rule::in(array_keys(Pago::METODOS))],
-            'costo_delivery'    => 'required|numeric|min:0',
-            'descuento'         => 'nullable|numeric|min:0',
-            'items'             => 'required|array|min:1',
+            'tipo_pago' => ['required', Rule::in(array_keys(Pago::METODOS))],
+            'costo_delivery' => 'required|integer|min:0',
+            'descuento' => 'nullable|integer|min:0',
+            'items' => 'required|array|min:1',
             'items.*.producto_id' => 'required|exists:productos,id',
-            'items.*.cantidad'    => 'required|integer|min:1',
+            'items.*.cantidad' => 'required|integer|min:1',
         ]);
 
         DB::beginTransaction();
@@ -70,38 +73,41 @@ class PedidoController extends Controller
 
             foreach ($request->items as $item) {
                 $producto = Producto::findOrFail($item['producto_id']);
-                $precio   = $producto->precio_final;
-                $sub      = $precio * $item['cantidad'];
+                $precio = (int) $producto->precio_final;   // precio por paso (por libra)
+                $cantidad = (int) $item['cantidad'];           // número de pasos (libras)
+                $sub = $precio * $cantidad;
                 $subtotal += $sub;
                 $itemsData[] = [
-                    'producto_id'    => $producto->id,
-                    'nombre_producto'=> $producto->nombre,
-                    'precio_unitario'=> $precio,
-                    'cantidad'       => $item['cantidad'],
-                    'subtotal'       => $sub,
-                    'notas'          => $item['notas'] ?? null,
+                    'producto_id' => $producto->id,
+                    'nombre_producto' => $producto->nombre,
+                    'precio_unitario' => $precio,
+                    'cantidad' => $cantidad,
+                    'gramos' => $cantidad * $producto->paso_gramos,   // RF-11: 2 lb = 1.000 g
+                    'subtotal' => $sub,
+                    'notas' => $item['notas'] ?? null,
                 ];
             }
 
-            $descuento = $request->descuento ?? 0;
-            $total     = $subtotal + $request->costo_delivery - $descuento;
+            // RF-14: total exacto = productos + domicilio − descuento, sin volver a redondear.
+            $descuento = (int) ($request->descuento ?? 0);
+            $total = app(PrecioService::class)->totalPedido($itemsData, (int) $request->costo_delivery, $descuento);
 
             $pedido = Pedido::create([
-                'numero'             => Pedido::generarNumero(),
-                'cliente_id'         => $request->cliente_id,
-                'user_id'            => auth()->id(),
-                'repartidor_id'      => $request->repartidor_id ?: null,
-                'direccion_entrega'  => $request->direccion_entrega,
+                'numero' => Pedido::generarNumero(),
+                'cliente_id' => $request->cliente_id,
+                'user_id' => auth()->id(),
+                'repartidor_id' => $request->repartidor_id ?: null,
+                'direccion_entrega' => $request->direccion_entrega,
                 'referencia_entrega' => $request->referencia_entrega,
-                'distrito_entrega'   => $request->distrito_entrega,
-                'tipo_pago'          => $request->tipo_pago,
-                'estado_pago'        => 'pendiente',
-                'costo_delivery'     => $request->costo_delivery,
-                'descuento'          => $descuento,
-                'subtotal'           => $subtotal,
-                'total'              => $total,
-                'notas'              => $request->notas,
-                'fecha_programada'   => $request->fecha_programada,
+                'distrito_entrega' => $request->distrito_entrega,
+                'tipo_pago' => $request->tipo_pago,
+                'estado_pago' => 'pendiente',
+                'costo_delivery' => $request->costo_delivery,
+                'descuento' => $descuento,
+                'subtotal' => $subtotal,
+                'total' => $total,
+                'notas' => $request->notas,
+                'fecha_programada' => $request->fecha_programada,
             ]);
 
             foreach ($itemsData as $item) {
@@ -115,7 +121,8 @@ class PedidoController extends Controller
                 ->with('success', "Pedido {$pedido->numero} creado exitosamente.");
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Error al crear el pedido: ' . $e->getMessage())->withInput();
+
+            return back()->with('error', 'Error al crear el pedido: '.$e->getMessage())->withInput();
         }
     }
 
@@ -123,7 +130,9 @@ class PedidoController extends Controller
     {
         $pedido->load(['cliente', 'repartidor', 'operador', 'items.producto', 'entregas.repartidor', 'pagos']);
         $repartidores = Repartidor::disponibles()->get();
-        return view('pedidos.show', compact('pedido', 'repartidores'));
+        $linkComprobante = app(NotificacionService::class)->linkComprobante($pedido);   // RF-10
+
+        return view('pedidos.show', compact('pedido', 'repartidores', 'linkComprobante'));
     }
 
     public function edit(Pedido $pedido)
@@ -131,23 +140,24 @@ class PedidoController extends Controller
         if (in_array($pedido->estado, ['entregado', 'cancelado'])) {
             return back()->with('error', 'No se puede editar un pedido finalizado.');
         }
-        $clientes     = Cliente::activos()->orderBy('nombre')->get();
-        $productos    = Producto::disponibles()->with('categoria')->get();
+        $clientes = Cliente::activos()->orderBy('nombre')->get();
+        $productos = Producto::disponibles()->with('categoria')->get();
         $repartidores = Repartidor::where('activo', true)->get();
+
         return view('pedidos.edit', compact('pedido', 'clientes', 'productos', 'repartidores'));
     }
 
     public function update(Request $request, Pedido $pedido)
     {
         $request->validate([
-            'estado'    => 'required|in:pendiente,confirmado,preparando,listo,en_camino,entregado,cancelado,devuelto',
-            'notas'     => 'nullable|string',
+            'estado' => 'required|in:pendiente,confirmado,preparando,listo,en_camino,entregado,cancelado,devuelto',
+            'notas' => 'nullable|string',
             'motivo_cancelacion' => 'nullable|string',
         ]);
 
         $pedido->update($request->only(['estado', 'notas', 'motivo_cancelacion', 'repartidor_id', 'fecha_programada']));
 
-        if ($request->estado === 'entregado' && !$pedido->fecha_entrega) {
+        if ($request->estado === 'entregado' && ! $pedido->fecha_entrega) {
             $pedido->update(['fecha_entrega' => now()]);
         }
 
@@ -163,7 +173,7 @@ class PedidoController extends Controller
         // Descontar stock al confirmar (solo una vez)
         if ($request->estado === 'confirmado' && $estadoAnterior === 'pendiente') {
             $pedido->load('items.producto');
-            \App\Services\StockService::descontarPedido($pedido);
+            StockService::descontarPedido($pedido);
         }
 
         if ($request->estado === 'entregado') {
@@ -175,14 +185,18 @@ class PedidoController extends Controller
         }
 
         // Notificar al cliente del cambio de estado
-        try { app(\App\Services\NotificacionService::class)->cambioEstadoPedido($pedido); } catch (\Throwable $e) {}
+        try {
+            app(NotificacionService::class)->cambioEstadoPedido($pedido);
+        } catch (\Throwable $e) {
+        }
 
         return response()->json(['success' => true, 'estado' => $pedido->estado_texto]);
     }
 
     public function notificarWhatsapp(Pedido $pedido)
     {
-        $datos = app(\App\Services\NotificacionService::class)->cambioEstadoPedido($pedido);
+        $datos = app(NotificacionService::class)->cambioEstadoPedido($pedido);
+
         return response()->json($datos);
     }
 
@@ -192,6 +206,7 @@ class PedidoController extends Controller
             return back()->with('error', 'No se puede eliminar un pedido en camino.');
         }
         $pedido->update(['estado' => 'cancelado']);
+
         return redirect()->route('pedidos.index')->with('success', 'Pedido cancelado.');
     }
 }

@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Comprobante {{ $pedido->numero }}</title>
+    <title>Comprobante de pedido {{ $pedido->numero }}</title>
     <style>
         * { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; color:#222; }
         body { margin: 25px; }
@@ -28,13 +28,12 @@
         <table style="width:100%"><tr>
             <td style="width:60%">
                 <div class="title">{{ $empresa['nombre'] }}</div>
-                @if($empresa['ruc'])<div>RUC: {{ $empresa['ruc'] }}</div>@endif
                 @if($empresa['direccion'])<div>{{ $empresa['direccion'] }}</div>@endif
                 @if($empresa['telefono'])<div>Tel: {{ $empresa['telefono'] }} @if($empresa['email']) | {{ $empresa['email'] }}@endif</div>@endif
             </td>
             <td style="width:40%; text-align:right">
                 <div style="font-size:14px; font-weight:bold; border:2px solid #0d6efd; padding:8px;">
-                    COMPROBANTE DE VENTA<br>
+                    COMPROBANTE DE PEDIDO<br>
                     <span style="color:#0d6efd; font-size:18px">{{ $pedido->numero }}</span>
                 </div>
                 <div style="margin-top:6px">{{ $pedido->created_at->format('d/m/Y H:i') }}</div>
@@ -47,8 +46,8 @@
             <div class="box">
                 <div class="label">Cliente</div>
                 <strong>{{ $pedido->cliente->nombre }}</strong><br>
-                @if($pedido->cliente->documento) DNI/RUC: {{ $pedido->cliente->documento }}<br>@endif
-                @if($pedido->cliente->telefono) Tel: {{ $pedido->cliente->telefono }}<br>@endif
+                @if($pedido->cliente->cedula) C.C. {{ $pedido->cliente->cedula }}<br>@endif
+                @if($pedido->cliente->telefono) Cel: {{ $pedido->cliente->telefono }}<br>@endif
                 @if($pedido->cliente->email) {{ $pedido->cliente->email }}@endif
             </div>
         </div>
@@ -65,16 +64,16 @@
     <table class="items">
         <thead>
             <tr>
-                <th style="width:10%">Cant</th>
+                <th style="width:14%">Cantidad</th>
                 <th>Producto</th>
-                <th style="width:20%" class="text-right">P. Unit</th>
+                <th style="width:20%" class="text-right">Precio por libra</th>
                 <th style="width:20%" class="text-right">Subtotal</th>
             </tr>
         </thead>
         <tbody>
             @foreach($pedido->items as $i)
             <tr>
-                <td>{{ $i->cantidad }}</td>
+                <td>{{ $i->cantidad_texto }}</td>
                 <td>{{ $i->nombre_producto }}@if($i->notas)<br><small style="color:#888">{{ $i->notas }}</small>@endif</td>
                 <td class="text-right">@cop($i->precio_unitario)</td>
                 <td class="text-right">@cop($i->subtotal)</td>
@@ -85,7 +84,7 @@
 
     <table class="totals">
         <tr><td>Subtotal:</td><td class="text-right">@cop($pedido->subtotal)</td></tr>
-        <tr><td>Delivery:</td><td class="text-right">@cop($pedido->costo_delivery)</td></tr>
+        <tr><td>Domicilio:</td><td class="text-right">@cop($pedido->costo_delivery)</td></tr>
         @if($pedido->descuento > 0)
         <tr><td>Descuento:</td><td class="text-right">- @cop($pedido->descuento)</td></tr>
         @endif
@@ -96,7 +95,7 @@
 
     <div class="box" style="margin-top:20px">
         <div class="label">Forma de pago</div>
-        {{ ucfirst($pedido->tipo_pago) }}
+        {{ \App\Models\Pago::METODOS[$pedido->tipo_pago] ?? ucfirst($pedido->tipo_pago) }}
         <span class="estado" style="background:{{ $pedido->estado_pago === 'pagado' ? '#198754' : '#fd7e14' }}">
             {{ strtoupper($pedido->estado_pago) }}
         </span>
@@ -104,7 +103,7 @@
     </div>
 
     <div class="footer">
-        Documento generado el {{ now()->format('d/m/Y H:i') }} - {{ $empresa['nombre'] }}
+        Comprobante de pedido, no es factura electrónica. Generado el {{ now()->format('d/m/Y H:i') }} - {{ $empresa['nombre'] }}
     </div>
 </body>
 </html>

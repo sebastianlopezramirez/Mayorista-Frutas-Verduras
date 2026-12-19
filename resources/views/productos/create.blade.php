@@ -45,7 +45,7 @@
                         <div class="col-md-3">
                             <label class="form-label fw-semibold">Unidad</label>
                             <select name="unidad" class="form-select">
-                                @foreach(['unidad','porción','litro','kg','docena'] as $u)
+                                @foreach(['libra','kg','unidad','atado','docena'] as $u)
                                 <option value="{{ $u }}" {{ old('unidad')===  $u?'selected':'' }}>{{ ucfirst($u) }}</option>
                                 @endforeach
                             </select>
@@ -53,6 +53,12 @@
                         <div class="col-md-3">
                             <label class="form-label fw-semibold">Stock</label>
                             <input type="number" name="stock" value="{{ old('stock', 100) }}" class="form-control" min="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Paso (gramos)</label>
+                            <input type="number" name="paso_gramos" value="{{ old('paso_gramos', 500) }}" class="form-control @error('paso_gramos') is-invalid @enderror" min="1" step="1">
+                            <div class="form-text">500 g = 1 libra. Cada "1" que pide el cliente es un paso.</div>
+                            @error('paso_gramos')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold">Descripción</label>

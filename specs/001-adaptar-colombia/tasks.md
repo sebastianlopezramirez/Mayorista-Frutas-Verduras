@@ -24,10 +24,10 @@ Cada tarea: test primero, `php artisan test` en verde, commit y PARAR. Orden por
 - [x] T10. `ClienteService::registrarORecuperar` + aviso "Ya tienes cuenta con este celular". (RF-16) Hecho cuando: `ClienteRegistroTest::celular_repetido_recupera_cliente` en verde.
 
 **Bloque D · Libras y pedidos**
-- [ ] T11. `productos.paso_gramos`, `pedido_items.gramos`, validación de cantidad ≥ 1 y `PedidoController` usando `PrecioService`. (RF-11, RF-12, RF-14) Hecho cuando: `PedidoCantidadTest` (2 lb = 1.000 g, rechaza 0) en verde.
+- [x] T11. `productos.paso_gramos`, `pedido_items.gramos`, validación de cantidad ≥ 1 y `PedidoController` usando `PrecioService`. (RF-11, RF-12, RF-14) Hecho cuando: `PedidoCantidadTest` (2 lb = 1.000 g, rechaza 0) en verde.
 
 **Bloque E · Comprobante y textos**
-- [ ] T12. "Comprobante de pedido" (reemplaza boleta) + botón WhatsApp con código +57. (RF-10, RF-4) Hecho cuando: `ComprobanteTest` en verde.
+- [x] T12. "Comprobante de pedido" (reemplaza boleta) + botón WhatsApp con código +57. (RF-10, RF-4) Hecho cuando: `ComprobanteTest` en verde.
 - [ ] T13. Quitar RUC, DNI, Yape, Plin, boleta e IGV que queden + test que recorre las vistas. (RF-4) Hecho cuando: `SinTerminosPeruTest` en verde (RNF-2).
 
 **Bloque F · Datos iniciales**

@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Producto;
 use App\Models\Categoria;
+use App\Models\PedidoItem;
+use App\Models\Producto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -17,7 +18,7 @@ class ProductoController extends Controller
             $b = $request->buscar;
             $query->where(function ($q) use ($b) {
                 $q->where('nombre', 'like', "%{$b}%")
-                  ->orWhere('codigo', 'like', "%{$b}%");
+                    ->orWhere('codigo', 'like', "%{$b}%");
             });
         }
         if ($request->filled('categoria_id')) {
@@ -27,7 +28,7 @@ class ProductoController extends Controller
             $query->where('disponible', $request->disponible === '1');
         }
 
-        $productos  = $query->latest()->paginate(20)->withQueryString();
+        $productos = $query->latest()->paginate(20)->withQueryString();
         $categorias = Categoria::activas()->get();
 
         return view('productos.index', compact('productos', 'categorias'));
@@ -36,29 +37,34 @@ class ProductoController extends Controller
     public function create()
     {
         $categorias = Categoria::activas()->get();
+
         return view('productos.create', compact('categorias'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'categoria_id'    => 'required|exists:categorias,id',
-            'codigo'          => 'required|string|max:30|unique:productos,codigo',
-            'nombre'          => 'required|string|max:150',
-            'descripcion'     => 'nullable|string',
-            'precio'          => 'required|numeric|min:0',
+            'categoria_id' => 'required|exists:categorias,id',
+            'codigo' => 'required|string|max:30|unique:productos,codigo',
+            'nombre' => 'required|string|max:150',
+            'descripcion' => 'nullable|string',
+            'precio' => 'required|numeric|min:0',
             'precio_delivery' => 'nullable|numeric|min:0',
-            'unidad'          => 'required|string|max:30',
-            'stock'           => 'required|integer|min:0',
-            'disponible'      => 'boolean',
-            'imagen'          => 'nullable|image|max:2048',
+            'unidad' => 'required|string|max:30',
+            'paso_gramos' => 'nullable|integer|min:1|max:50000',
+            'stock' => 'required|integer|min:0',
+            'disponible' => 'boolean',
+            'imagen' => 'nullable|image|max:2048',
         ]);
 
         if ($request->hasFile('imagen')) {
             $data['imagen'] = $request->file('imagen')->store('productos', 'public');
         }
         $data['disponible'] = $request->boolean('disponible');
-        $data['activo']     = true;
+        if (($data['paso_gramos'] ?? null) === null) {
+            unset($data['paso_gramos']);   // RF-11: si no se escribe, queda 1 libra (500 g) o el paso que ya tenía
+        }
+        $data['activo'] = true;
 
         $producto = Producto::create($data);
 
@@ -70,43 +76,51 @@ class ProductoController extends Controller
     {
         $producto->load('categoria');
         // últimos 10 pedidos donde aparece el producto
-        $ventasRecientes = \App\Models\PedidoItem::with('pedido.cliente')
+        $ventasRecientes = PedidoItem::with('pedido.cliente')
             ->where('producto_id', $producto->id)
             ->latest()
             ->limit(10)
             ->get();
-        $totalVendido = \App\Models\PedidoItem::where('producto_id', $producto->id)->sum('cantidad');
+        $totalVendido = PedidoItem::where('producto_id', $producto->id)->sum('cantidad');
+
         return view('productos.show', compact('producto', 'ventasRecientes', 'totalVendido'));
     }
 
     public function edit(Producto $producto)
     {
         $categorias = Categoria::activas()->get();
+
         return view('productos.edit', compact('producto', 'categorias'));
     }
 
     public function update(Request $request, Producto $producto)
     {
         $data = $request->validate([
-            'categoria_id'    => 'required|exists:categorias,id',
-            'codigo'          => "required|string|max:30|unique:productos,codigo,{$producto->id}",
-            'nombre'          => 'required|string|max:150',
-            'descripcion'     => 'nullable|string',
-            'precio'          => 'required|numeric|min:0',
+            'categoria_id' => 'required|exists:categorias,id',
+            'codigo' => "required|string|max:30|unique:productos,codigo,{$producto->id}",
+            'nombre' => 'required|string|max:150',
+            'descripcion' => 'nullable|string',
+            'precio' => 'required|numeric|min:0',
             'precio_delivery' => 'nullable|numeric|min:0',
-            'unidad'          => 'required|string|max:30',
-            'stock'           => 'required|integer|min:0',
-            'disponible'      => 'boolean',
-            'activo'          => 'boolean',
-            'imagen'          => 'nullable|image|max:2048',
+            'unidad' => 'required|string|max:30',
+            'paso_gramos' => 'nullable|integer|min:1|max:50000',
+            'stock' => 'required|integer|min:0',
+            'disponible' => 'boolean',
+            'activo' => 'boolean',
+            'imagen' => 'nullable|image|max:2048',
         ]);
 
         if ($request->hasFile('imagen')) {
-            if ($producto->imagen) Storage::disk('public')->delete($producto->imagen);
+            if ($producto->imagen) {
+                Storage::disk('public')->delete($producto->imagen);
+            }
             $data['imagen'] = $request->file('imagen')->store('productos', 'public');
         }
         $data['disponible'] = $request->boolean('disponible');
-        $data['activo']     = $request->boolean('activo');
+        if (($data['paso_gramos'] ?? null) === null) {
+            unset($data['paso_gramos']);   // RF-11: si no se escribe, queda 1 libra (500 g) o el paso que ya tenía
+        }
+        $data['activo'] = $request->boolean('activo');
 
         $producto->update($data);
 
@@ -116,8 +130,11 @@ class ProductoController extends Controller
 
     public function destroy(Producto $producto)
     {
-        if ($producto->imagen) Storage::disk('public')->delete($producto->imagen);
+        if ($producto->imagen) {
+            Storage::disk('public')->delete($producto->imagen);
+        }
         $producto->delete();
+
         return redirect()->route('productos.index')
             ->with('success', 'Producto eliminado.');
     }
