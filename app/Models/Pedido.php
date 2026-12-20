@@ -2,20 +2,20 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Pedido extends Model
 {
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'numero', 'cliente_id', 'user_id', 'repartidor_id',
+        'numero', 'cliente_id', 'user_id', 'origen', 'fuera_de_plazo', 'repartidor_id',
         'direccion_entrega', 'referencia_entrega', 'distrito_entrega',
         'estado', 'tipo_pago', 'estado_pago',
         'subtotal', 'costo_delivery', 'descuento', 'total',
-        'notas', 'motivo_cancelacion', 'fecha_programada', 'fecha_entrega',
+        'notas', 'motivo_cancelacion', 'fecha_programada', 'franja', 'quien_recibe', 'donde_dejar', 'fecha_entrega',
     ];
 
     protected $casts = [
@@ -23,6 +23,7 @@ class Pedido extends Model
         'costo_delivery' => 'integer',
         'descuento' => 'integer',
         'total' => 'integer',
+        'fuera_de_plazo' => 'boolean',
         'fecha_programada' => 'datetime',
         'fecha_entrega' => 'datetime',
     ];
@@ -31,7 +32,8 @@ class Pedido extends Model
     {
         $ultimo = static::withTrashed()->latest('id')->first();
         $numero = $ultimo ? ($ultimo->id + 1) : 1;
-        return 'PED-' . date('Ymd') . '-' . str_pad($numero, 4, '0', STR_PAD_LEFT);
+
+        return 'PED-'.date('Ymd').'-'.str_pad($numero, 4, '0', STR_PAD_LEFT);
     }
 
     public function cliente()
@@ -66,31 +68,31 @@ class Pedido extends Model
 
     public function getEstadoBadgeAttribute(): string
     {
-        return match($this->estado) {
-            'pendiente'   => 'warning',
-            'confirmado'  => 'info',
-            'preparando'  => 'primary',
-            'listo'       => 'secondary',
-            'en_camino'   => 'info',
-            'entregado'   => 'success',
-            'cancelado'   => 'danger',
-            'devuelto'    => 'dark',
-            default       => 'secondary',
+        return match ($this->estado) {
+            'pendiente' => 'warning',
+            'confirmado' => 'info',
+            'preparando' => 'primary',
+            'listo' => 'secondary',
+            'en_camino' => 'info',
+            'entregado' => 'success',
+            'cancelado' => 'danger',
+            'devuelto' => 'dark',
+            default => 'secondary',
         };
     }
 
     public function getEstadoTextoAttribute(): string
     {
-        return match($this->estado) {
-            'pendiente'   => 'Pendiente',
-            'confirmado'  => 'Confirmado',
-            'preparando'  => 'En Preparación',
-            'listo'       => 'Listo para recoger',
-            'en_camino'   => 'En Camino',
-            'entregado'   => 'Entregado',
-            'cancelado'   => 'Cancelado',
-            'devuelto'    => 'Devuelto',
-            default       => ucfirst($this->estado),
+        return match ($this->estado) {
+            'pendiente' => 'Pendiente',
+            'confirmado' => 'Confirmado',
+            'preparando' => 'En Preparación',
+            'listo' => 'Listo para recoger',
+            'en_camino' => 'En Camino',
+            'entregado' => 'Entregado',
+            'cancelado' => 'Cancelado',
+            'devuelto' => 'Devuelto',
+            default => ucfirst($this->estado),
         };
     }
 

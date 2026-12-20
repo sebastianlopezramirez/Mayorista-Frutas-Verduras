@@ -13,7 +13,7 @@ class Cliente extends Model
     protected $fillable = [
         'nombre', 'apellido', 'cedula', 'email', 'telefono', 'telefono_alt',
         'direccion', 'referencia', 'ciudad', 'distrito',
-        'latitud', 'longitud', 'tipo', 'notas', 'activo',
+        'latitud', 'longitud', 'tipo', 'frecuencia', 'notas', 'activo',
     ];
 
     protected $casts = [

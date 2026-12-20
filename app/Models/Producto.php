@@ -12,7 +12,7 @@ class Producto extends Model
 
     protected $fillable = [
         'categoria_id', 'codigo', 'nombre', 'descripcion',
-        'precio', 'precio_delivery', 'imagen', 'unidad', 'paso_gramos',
+        'precio', 'precio_unidad', 'precio_delivery', 'imagen', 'unidad', 'paso_gramos',
         'stock', 'disponible', 'activo', 'es_ejemplo',
     ];
 
@@ -25,6 +25,7 @@ class Producto extends Model
         'paso_gramos' => 'integer',
         'es_ejemplo' => 'boolean',
         'precio' => 'integer',
+        'precio_unidad' => 'integer',
         'precio_delivery' => 'integer',
         'disponible' => 'boolean',
         'activo' => 'boolean',

@@ -1,7 +1,7 @@
 ---
 tipo: plan
 spec: "002"
-estado: borrador
+estado: aprobado
 actualizado: 2026-12-20
 ---
 # Plan técnico — Spec 002 · El cliente pide desde el celular
