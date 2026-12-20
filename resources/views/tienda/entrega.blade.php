@@ -4,10 +4,18 @@
 @section('content')
 <h1 class="h5">¿Cuándo te lo llevamos?</h1>
 
-@if(empty($fechas))
+@if($olvide)
+<div class="alert alert-warning small">Pedido fuera de plazo: elige el día que quieras. Te confirmamos por WhatsApp si podemos entregarlo o te proponemos otra fecha.</div>
+@elseif(empty($fechas))
 <div class="alert alert-warning">
     Recibimos pedidos de lunes a sábado. Hoy no hay días de entrega disponibles.
 </div>
+@endif
+@if(empty($fechas) && ! $olvide)
+<form method="POST" action="{{ route('tienda.olvide') }}">
+    @csrf
+    <button type="submit" class="btn btn-warning btn-lg w-100"><i class="bi bi-alarm me-1"></i>Olvidé hacer mi pedido</button>
+</form>
 @else
 @php
     $dias = ['', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
@@ -18,12 +26,16 @@
     @csrf
     <div class="card mb-3"><div class="card-body">
         <label class="form-label fw-semibold">Día de entrega</label>
+        @if($olvide)
+        <input type="date" name="fecha" min="{{ $hoy }}" value="{{ old('fecha', $previo['fecha'] ?? $hoy) }}" class="form-control form-control-lg @error('fecha') is-invalid @enderror" required>
+        @else
         <select name="fecha" class="form-select form-select-lg @error('fecha') is-invalid @enderror" required>
             @foreach($fechas as $f)
             @php $c = \Carbon\Carbon::parse($f); @endphp
             <option value="{{ $f }}" {{ old('fecha', $previo['fecha'] ?? '') === $f ? 'selected' : '' }}>{{ ucfirst($dias[$c->dayOfWeekIso]) }} {{ $c->day }} {{ $meses[$c->month] }}</option>
             @endforeach
         </select>
+        @endif
         @error('fecha')<div class="invalid-feedback">{{ $message }}</div>@enderror
 
         <label class="form-label fw-semibold mt-3 d-block">Franja</label>
@@ -72,6 +84,12 @@
 
     <button type="submit" class="btn btn-success btn-lg w-100">Ver resumen <i class="bi bi-arrow-right"></i></button>
 </form>
+@if(! $olvide)
+<form method="POST" action="{{ route('tienda.olvide') }}" class="text-center mt-2">
+    @csrf
+    <button type="submit" class="btn btn-link btn-sm text-muted">¿Lo necesitas antes? Olvidé hacer mi pedido</button>
+</form>
+@endif
 @endif
 <a href="{{ route('tienda.catalogo') }}" class="d-block text-center mt-3">← Cambiar productos</a>
 @endsection

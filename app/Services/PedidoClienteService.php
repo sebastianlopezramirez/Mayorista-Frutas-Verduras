@@ -124,4 +124,39 @@ class PedidoClienteService
             return $pedido;
         });
     }
+
+    /** RF-17: último pedido no cancelado del cliente. */
+    public function ultimoPedido(Cliente $cliente): ?Pedido
+    {
+        return Pedido::with('items.producto')->where('cliente_id', $cliente->id)
+            ->where('estado', '!=', 'cancelado')->latest('id')->first();
+    }
+
+    /**
+     * RF-17: carrito para "Repetir mi último pedido". Quita lo inactivo y pasa a libra
+     * lo que ya no tiene precio por unidad, con un aviso para el cliente.
+     *
+     * @return array{0: array<int, array{producto_id:int, forma:string, cantidad:int}>, 1: string[]}
+     */
+    public function carritoParaRepetir(Pedido $pedido): array
+    {
+        $carrito = [];
+        $avisos = [];
+        foreach ($pedido->items as $item) {
+            $producto = $item->producto;
+            if (! $producto || ! $producto->activo || ! $producto->disponible) {
+                $avisos[] = "{$item->nombre_producto} ya no está disponible y lo quitamos.";
+
+                continue;
+            }
+            $forma = $item->forma;
+            if ($forma === 'unidad' && ! $producto->precio_unidad) {
+                $forma = 'libra';
+                $avisos[] = "{$producto->nombre} ahora solo se vende por libra.";
+            }
+            $carrito[] = ['producto_id' => $producto->id, 'forma' => $forma, 'cantidad' => (int) $item->cantidad];
+        }
+
+        return [$carrito, $avisos];
+    }
 }

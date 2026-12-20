@@ -146,6 +146,7 @@ class PedirController extends Controller
         $enCarrito = collect($request->session()->get('tienda.carrito', []))->keyBy('producto_id');
 
         return view('tienda.catalogo', [
+            'tieneAnterior' => (bool) app(PedidoClienteService::class)->ultimoPedido($this->cliente($request)),
             'categorias' => $categorias,
             'enCarrito' => $enCarrito,
             'precios' => app(PrecioService::class),
@@ -204,6 +205,8 @@ class PedirController extends Controller
         $calendario = CalendarioService::desdeConfiguracion();
 
         return view('tienda.entrega', [
+            'olvide' => (bool) $request->session()->get('tienda.olvide'),
+            'hoy' => now()->toDateString(),
             'fechas' => $calendario->fechasDisponibles(now()),
             'franjas' => $calendario->franjas(),
             'cliente' => $cliente,
@@ -236,7 +239,12 @@ class PedirController extends Controller
         if (! in_array($datos['franja'], $calendario->franjas(), true)) {
             return back()->withErrors(['franja' => 'Esa franja no está disponible.'])->withInput();
         }
-        if (! $calendario->esFechaValida($datos['fecha'], $datos['franja'], now())) {
+        if ($request->session()->get('tienda.olvide')) {
+            // RF-21: fuera del ciclo, cualquier fecha desde hoy y hasta 2 semanas; el coordinador decide.
+            if ($datos['fecha'] < now()->toDateString() || $datos['fecha'] > now()->addDays(14)->toDateString()) {
+                return back()->withErrors(['fecha' => 'Elige una fecha desde hoy y hasta dentro de dos semanas.'])->withInput();
+            }
+        } elseif (! $calendario->esFechaValida($datos['fecha'], $datos['franja'], now())) {
             return back()->withErrors(['fecha' => 'Ese día no está disponible para entregas.'])->withInput();
         }
         if ($pedidos->yaTienePedido($cliente, $datos['fecha'])) {
@@ -303,6 +311,75 @@ class PedirController extends Controller
         );
 
         return view('tienda.recibido', compact('pedido', 'whatsapp'));
+    }
+
+    /** RF-17 */
+    public function repetir(Request $request, PedidoClienteService $pedidos)
+    {
+        $cliente = $this->cliente($request);
+        if (! $cliente || ! $request->session()->has('tienda.direccion')) {
+            return redirect()->route('tienda.inicio');
+        }
+
+        $ultimo = $pedidos->ultimoPedido($cliente);
+        if (! $ultimo) {
+            return redirect()->route('tienda.catalogo')->with('aviso', 'Aún no tienes pedidos para repetir.');
+        }
+
+        [$carrito, $avisos] = $pedidos->carritoParaRepetir($ultimo);
+        if ($carrito === []) {
+            return redirect()->route('tienda.catalogo')->with('aviso', 'Los productos de tu último pedido ya no están disponibles.');
+        }
+
+        $request->session()->put('tienda.carrito', $carrito);
+        $redirect = redirect()->route('tienda.catalogo')->with('success', 'Cargamos tu último pedido con los precios de hoy. Cambia lo que necesites.');
+
+        return $avisos ? $redirect->with('aviso', implode(' ', $avisos)) : $redirect;
+    }
+
+    /** RF-21 */
+    public function olvide(Request $request)
+    {
+        if (! $this->cliente($request)) {
+            return redirect()->route('tienda.inicio');
+        }
+        $request->session()->put('tienda.olvide', true);
+
+        return redirect()->route('tienda.entrega');
+    }
+
+    /** RF-18 */
+    public function cancelar()
+    {
+        return view('tienda.cancelar');
+    }
+
+    public function guardarCancelar(Request $request)
+    {
+        $celular = preg_replace('/\D/', '', (string) $request->input('celular'));
+        if (strlen($celular) === 12 && str_starts_with($celular, '57')) {
+            $celular = substr($celular, 2);
+        }
+        $request->merge(['celular' => $celular]);
+        $request->validate([
+            'celular' => ['required', 'regex:/^3\d{9}$/'],
+            'numero' => 'required|string|max:30',
+        ], ['celular.regex' => self::MENSAJE_CELULAR, 'celular.required' => self::MENSAJE_CELULAR]);
+
+        $pedido = Pedido::where('numero', trim($request->input('numero')))
+            ->whereHas('cliente', fn ($q) => $q->where('telefono', $celular))->first();
+        if (! $pedido) {
+            return back()->withErrors(['numero' => 'No encontramos un pedido con ese número y ese celular.'])->withInput();
+        }
+
+        $fecha = $pedido->fecha_programada?->toDateString();
+        if (! $fecha || ! CalendarioService::desdeConfiguracion()->puedeCancelar($fecha, $pedido->estado, now())) {
+            return back()->with('aviso', 'Para cambios escríbenos por WhatsApp.');
+        }
+
+        $pedido->update(['estado' => 'cancelado', 'motivo_cancelacion' => 'Cancelado por el cliente']);
+
+        return back()->with('success', "Pedido {$pedido->numero} cancelado.");
     }
 
     private function cliente(Request $request): ?Cliente

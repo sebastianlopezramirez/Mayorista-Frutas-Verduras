@@ -39,6 +39,10 @@ Route::prefix('pedir')->name('tienda.')->controller(PedirController::class)->gro
     Route::get('/resumen', 'resumen')->name('resumen');
     Route::post('/confirmar', 'confirmar')->name('confirmar');
     Route::get('/recibido/{numero}', 'recibido')->name('recibido');
+    Route::get('/repetir', 'repetir')->name('repetir');
+    Route::post('/olvide', 'olvide')->name('olvide');
+    Route::get('/cancelar', 'cancelar')->name('cancelar');
+    Route::post('/cancelar', 'guardarCancelar')->name('cancelar.guardar')->middleware('throttle:10,1');
 });
 
 // Rutas autenticadas

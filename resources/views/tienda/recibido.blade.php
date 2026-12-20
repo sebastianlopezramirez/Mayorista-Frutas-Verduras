@@ -29,5 +29,6 @@
 @if($whatsapp)
 <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="btn btn-success btn-lg w-100"><i class="bi bi-whatsapp me-1"></i>Escríbenos por WhatsApp</a>
 @endif
-<a href="{{ route('tienda.inicio') }}" class="d-block text-center mt-3">Volver al inicio</a>
+<a href="{{ route('tienda.cancelar') }}" class="d-block text-center mt-3 text-muted small">Cancelar este pedido (hasta el día anterior)</a>
+<a href="{{ route('tienda.inicio') }}" class="d-block text-center mt-2">Volver al inicio</a>
 @endsection

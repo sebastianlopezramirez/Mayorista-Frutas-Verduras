@@ -26,9 +26,9 @@ Cada tarea: test primero, `php artisan test` en verde, commit. Se trabaja **por 
 - [x] T10. Resumen + confirmar con `PedidoClienteService` (precios de hoy, Pendiente, origen cliente, un pedido por fecha) + "Pedido recibido" con comprobante y WhatsApp. (RF-10, 15, 16, 20) Hecho cuando: `PedirConfirmarTest` en verde.
 
 **Bloque E · Repetir, cancelar y olvidé**
-- [ ] T11. "Repetir mi último pedido". (RF-17) Hecho cuando: `PedirRepetirTest` en verde (producto inactivo se quita; sin precio por unidad pasa a libra).
-- [ ] T12. Cancelar con celular + número. (RF-18) Hecho cuando: `PedirCancelarTest` en verde.
-- [ ] T13. "Olvidé hacer mi pedido" (domingo o sin fechas) → Pendiente "Fuera de plazo". (RF-12b, 21) Hecho cuando: `PedirOlvideTest` en verde.
+- [x] T11. "Repetir mi último pedido". (RF-17) Hecho cuando: `PedirRepetirTest` en verde (producto inactivo se quita; sin precio por unidad pasa a libra).
+- [x] T12. Cancelar con celular + número. (RF-18) Hecho cuando: `PedirCancelarTest` en verde.
+- [x] T13. "Olvidé hacer mi pedido" (domingo o sin fechas) → Pendiente "Fuera de plazo". (RF-12b, 21) Hecho cuando: `PedirOlvideTest` en verde.
 
 **Bloque F · Admin, repartidor y cierre**
 - [ ] T14. Admin y repartidor ven franja, quién recibe, dónde dejarlo, origen y "Fuera de plazo". (RF-13, 16, 21) Hecho cuando: `PedidoDatosEntregaTest` en verde.

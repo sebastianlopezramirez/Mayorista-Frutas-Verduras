@@ -4,6 +4,9 @@
 @section('content')
 <h1 class="h5 mb-1">¿Qué te llevamos?</h1>
 <p class="text-muted small">Escribe cuántas libras o unidades quieres. Lo que dejes en 0 no se pide.</p>
+@if($tieneAnterior)
+<a href="{{ route('tienda.repetir') }}" class="btn btn-outline-success w-100 mb-2"><i class="bi bi-arrow-repeat me-1"></i>Repetir mi último pedido</a>
+@endif
 
 @error('items')<div class="alert alert-danger">{{ $message }}</div>@enderror
 @if($errors->any() && ! $errors->has('items'))<div class="alert alert-danger">Revisa las cantidades: deben ser números enteros.</div>@endif
