@@ -101,6 +101,27 @@ class RepartidorPropioTest extends TestCase
             ->assertOk()->assertSee('1036123456');
     }
 
+    public function test_un_repartidor_sin_cuenta_se_vincula_al_editarlo(): void
+    {
+        $this->actingAs($this->admin)->post(route('repartidores.store'), [
+            'nombre' => 'Sebastián', 'apellido' => 'López', 'dni' => '1036123456',
+            'telefono' => '3001234567', 'tipo_vehiculo' => 'moto',
+        ])->assertSessionHasNoErrors();
+        $repartidor = Repartidor::sole();
+        $this->assertNull($repartidor->user_id);
+
+        $this->actingAs($this->admin)->get(route('repartidores.edit', $repartidor))
+            ->assertOk()->assertSee('dueno@ejemplo.co');
+
+        $this->actingAs($this->admin)->put(route('repartidores.update', $repartidor), [
+            'user_id' => $this->admin->id,
+            'nombre' => 'Sebastián', 'apellido' => 'López', 'dni' => '1036123456',
+            'telefono' => '3001234567', 'tipo_vehiculo' => 'moto', 'estado' => 'disponible', 'activo' => 1,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame($this->admin->id, $repartidor->fresh()->user_id);
+    }
+
     public function test_el_admin_repartidor_entrega_su_pedido(): void
     {
         $repartidor = $this->registrarseComoRepartidor();

@@ -46,6 +46,15 @@
                             <input type="text" name="placa" value="{{ old('placa', $repartidor->placa) }}" class="form-control"></div>
                         <div class="col-md-4"><label class="form-label fw-semibold">Zona Asignada</label>
                             <input type="text" name="zona_asignada" value="{{ old('zona_asignada', $repartidor->zona_asignada) }}" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Usuario del Sistema</label>
+                            <select name="user_id" class="form-select @error('user_id') is-invalid @enderror">
+                                <option value="">Sin cuenta de usuario</option>
+                                @foreach($usuarios as $u)
+                                <option value="{{ $u->id }}" {{ (string) old('user_id', $repartidor->user_id) === (string) $u->id ? 'selected' : '' }}>{{ $u->name }} — {{ $u->email }}</option>
+                                @endforeach
+                            </select>
+                            @error('user_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
                         <div class="col-md-6 d-flex align-items-end">
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" name="activo" value="1" id="activo" {{ $repartidor->activo ? 'checked' : '' }}>

@@ -88,7 +88,10 @@ class RepartidorController extends Controller
 
     public function edit(Repartidor $repartidor)
     {
-        $usuarios = User::role('repartidor')->get();
+        // Usuarios libres (repartidor o administrador) más el que ya tenga vinculado.
+        $usuarios = User::role(['repartidor', 'admin', 'super-admin'])
+            ->where(fn ($q) => $q->whereDoesntHave('repartidor')->orWhere('id', $repartidor->user_id))
+            ->orderBy('name')->get();
 
         return view('repartidores.edit', compact('repartidor', 'usuarios'));
     }
@@ -96,6 +99,7 @@ class RepartidorController extends Controller
     public function update(Request $request, Repartidor $repartidor)
     {
         $data = $request->validate([
+            'user_id' => "nullable|exists:users,id|unique:repartidores,user_id,{$repartidor->id}",
             'nombre' => 'required|string|max:100',
             'apellido' => 'required|string|max:100',
             'dni' => "required|string|max:15|unique:repartidores,dni,{$repartidor->id}",
