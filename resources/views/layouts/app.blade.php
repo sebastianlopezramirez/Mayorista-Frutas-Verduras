@@ -141,10 +141,16 @@
 
         @media (max-width: 768px) {
             #sidebar { transform: translateX(-100%); }
-            #sidebar.mobile-open { transform: translateX(0); }
+            #sidebar.mobile-open { transform: translateX(0); width: var(--sidebar-width); }
+            #sidebar.mobile-open .brand-text,
+            #sidebar.mobile-open .nav-link span { display: inline; }
+            #sidebar.mobile-open .sidebar-section { opacity: 1; }
+            #sidebar-backdrop.show { display: block; }
             #topbar { left: 0 !important; }
             #main-content { margin-left: 0 !important; }
         }
+        /* Celular: fondo oscuro detrás del menú abierto (tocarlo cierra el menú) */
+        #sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 1035; }
     </style>
     @stack('styles')
 </head>
@@ -253,6 +259,8 @@
     </ul>
 </nav>
 
+<div id="sidebar-backdrop"></div>
+
 <!-- TOPBAR -->
 <header id="topbar">
     <button class="topbar-toggle" id="toggleSidebar">
@@ -343,12 +351,26 @@
         mainContent.classList.add('collapsed');
     }
 
+    const backdrop     = document.getElementById('sidebar-backdrop');
+    const esCelular    = () => window.matchMedia('(max-width: 768px)').matches;
+    const cerrarMenuCelular = () => {
+        sidebar.classList.remove('mobile-open');
+        backdrop.classList.remove('show');
+    };
+
     toggleBtn.addEventListener('click', () => {
+        // En el celular el menú se desliza encima del contenido; en el PC se encoge.
+        if (esCelular()) {
+            sidebar.classList.toggle('mobile-open');
+            backdrop.classList.toggle('show', sidebar.classList.contains('mobile-open'));
+            return;
+        }
         sidebar.classList.toggle('collapsed');
         topbar.classList.toggle('collapsed');
         mainContent.classList.toggle('collapsed');
         localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
     });
+    backdrop.addEventListener('click', cerrarMenuCelular);
 
     // Auto-dismiss alerts after 5s
     setTimeout(() => {
