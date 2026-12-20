@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Categoria;
 use App\Models\PedidoItem;
 use App\Models\Producto;
+use App\Services\PrecioService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -49,6 +50,7 @@ class ProductoController extends Controller
             'nombre' => 'required|string|max:150',
             'descripcion' => 'nullable|string',
             'precio' => 'required|numeric|min:0',
+            'precio_unidad' => 'nullable|integer|min:1',
             'precio_delivery' => 'nullable|numeric|min:0',
             'unidad' => 'required|string|max:30',
             'paso_gramos' => 'nullable|integer|min:1|max:50000',
@@ -65,6 +67,7 @@ class ProductoController extends Controller
             unset($data['paso_gramos']);   // RF-11: si no se escribe, queda 1 libra (500 g) o el paso que ya tenía
         }
         $data['activo'] = true;
+        $data['precio_unidad'] = $this->precioUnidad($data);
 
         $producto = Producto::create($data);
 
@@ -101,6 +104,7 @@ class ProductoController extends Controller
             'nombre' => 'required|string|max:150',
             'descripcion' => 'nullable|string',
             'precio' => 'required|numeric|min:0',
+            'precio_unidad' => 'nullable|integer|min:1',
             'precio_delivery' => 'nullable|numeric|min:0',
             'unidad' => 'required|string|max:30',
             'paso_gramos' => 'nullable|integer|min:1|max:50000',
@@ -121,6 +125,7 @@ class ProductoController extends Controller
             unset($data['paso_gramos']);   // RF-11: si no se escribe, queda 1 libra (500 g) o el paso que ya tenía
         }
         $data['activo'] = $request->boolean('activo');
+        $data['precio_unidad'] = $this->precioUnidad($data);
 
         $producto->update($data);
 
@@ -149,5 +154,13 @@ class ProductoController extends Controller
 
         return redirect()->route('productos.index')
             ->with('success', "{$borrados} productos de ejemplo borrados.");
+    }
+
+    /** Spec 002 · RF-7: precio por unidad opcional, con techo a la centena como el de la libra. */
+    private function precioUnidad(array $data): ?int
+    {
+        $precio = $data['precio_unidad'] ?? null;
+
+        return $precio === null ? null : app(PrecioService::class)->precioCliente((int) $precio);
     }
 }

@@ -78,6 +78,12 @@
                         @error('precio')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="mb-3">
+                        <label class="form-label fw-semibold">Precio por unidad ($)</label>
+                        <input type="number" step="1" min="1" name="precio_unidad" value="{{ old('precio_unidad') }}" class="form-control @error('precio_unidad') is-invalid @enderror">
+                        @error('precio_unidad')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-text">Opcional. Si lo llenas, el cliente puede pedirlo por libra o por unidad.</div>
+                    </div>
+                    <div class="mb-3">
                         <label class="form-label fw-semibold">Precio domicilio ($)</label>
                         <input type="number" step="1" name="precio_delivery" value="{{ old('precio_delivery') }}" class="form-control">
                         <div class="form-text">Si se deja vacío, se usa el precio base</div>

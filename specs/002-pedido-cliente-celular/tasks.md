@@ -13,8 +13,8 @@ Cada tarea: test primero, `php artisan test` en verde, commit. Se trabaja **por 
 - [x] T3. `CalendarioService::esFechaValida` y `puedeCancelar`. (RF-12, 18) Hecho cuando: tests de fecha inválida, franja inválida y cancelar hasta las 11:59 p. m. del día anterior en verde.
 
 **Bloque B · Admin**
-- [ ] T4. "Precio por unidad (opcional)" en crear/editar producto, con techo a la centena. (RF-7) Hecho cuando: `PrecioUnidadTest` en verde.
-- [ ] T5. Sección "Ciclo de pedidos" en Configuración (días de pedido y de entrega, anticipación, franjas, WhatsApp del negocio). (RF-11, 16) Hecho cuando: `ConfiguracionCicloTest` en verde.
+- [x] T4. "Precio por unidad (opcional)" en crear/editar producto, con techo a la centena. (RF-7) Hecho cuando: `PrecioUnidadTest` en verde.
+- [x] T5. Sección "Ciclo de pedidos" en Configuración (días de pedido y de entrega, anticipación, franjas, WhatsApp del negocio). (RF-11, 16) Hecho cuando: `ConfiguracionCicloTest` en verde.
 
 **Bloque C · Entrada con el celular**
 - [ ] T6. `/pedir` público + validación del celular + límite de 10 intentos por minuto. (RF-1, 2, RNF-3) Hecho cuando: `PedirCelularTest` en verde.
