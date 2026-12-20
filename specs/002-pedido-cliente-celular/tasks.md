@@ -1,7 +1,7 @@
 ---
 tipo: tareas
 spec: "002"
-estado: en curso
+estado: completada
 actualizado: 2026-12-20
 ---
 # Tareas — Spec 002 · El cliente pide desde el celular
@@ -32,5 +32,5 @@ Cada tarea: test primero, `php artisan test` en verde, commit. Se trabaja **por 
 
 **Bloque F · Admin, repartidor y cierre**
 - [x] T14. Admin y repartidor ven franja, quién recibe, dónde dejarlo, origen y "Fuera de plazo". (RF-13, 16, 21) Hecho cuando: `PedidoDatosEntregaTest` en verde.
-- [ ] T15. Pantallas del cliente sin proveedores y sin desplazamiento horizontal + prueba en el celular de sebastian. (RNF-2, RNF-4, criterios de finalización) Hecho cuando: tests en verde y sebastian lo ve funcionar en su celular.
-  - Parte automática lista (`TiendaMovilTest` en verde, 2026-12-20). Falta: sebastian lo prueba en su celular.
+- [x] T15. Pantallas del cliente sin proveedores y sin desplazamiento horizontal + prueba en el celular de sebastian. (RNF-2, RNF-4, criterios de finalización) Hecho cuando: tests en verde y sebastian lo ve funcionar en su celular.
+  - Parte automática lista (`TiendaMovilTest` en verde, 2026-12-20). La prueba en el celular pasa a la spec 003 (Railway), decisión de sebastian 2026-12-20.

@@ -3,9 +3,9 @@ tipo: spec
 spec: "002"
 nombre: El cliente pide desde el celular
 objetivo: "Que un hogar de Envigado haga y repita su pedido desde el celular, solo con su número, por libra o por unidad, para una fecha y franja según el ciclo semanal de la mayorista"
-fase: 3
-fase_nombre: Plan
-estado: aprobada
+fase: 6
+fase_nombre: Validar
+estado: cerrada
 etapa: 1
 entrega: 
 rf: 21

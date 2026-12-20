@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
 
+        // Spec 003: en Railway la app está detrás de un proxy que recibe el HTTPS.
+        // Confiar en él hace que los enlaces y formularios salgan con https://.
+        $middleware->trustProxies(at: '*');
+
         // Alias del paquete spatie/laravel-permission
         $middleware->alias([
             'role'              => \Spatie\Permission\Middleware\RoleMiddleware::class,
