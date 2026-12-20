@@ -1,0 +1,111 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Cliente;
+use App\Models\Entrega;
+use App\Models\Pedido;
+use App\Models\Producto;
+use App\Models\Repartidor;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Spec 001 · T16: al inicio los domicilios los hacen sebastian y su socio (docs/brief.md),
+ * así que el administrador debe poder registrarse como repartidor, recibir un pedido
+ * y marcarlo como entregado desde "Mis Entregas".
+ */
+class RepartidorPropioTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'app.admin.name' => 'Sebastián',
+            'app.admin.email' => 'dueno@ejemplo.co',
+            'app.admin.password' => 'clave-de-prueba-123',
+        ]);
+        $this->seed();
+        $this->admin = User::sole();
+    }
+
+    private function registrarseComoRepartidor(): Repartidor
+    {
+        $this->actingAs($this->admin)->post(route('repartidores.store'), [
+            'user_id' => $this->admin->id,
+            'nombre' => 'Sebastián',
+            'apellido' => 'López',
+            'dni' => '1036123456',
+            'telefono' => '3001234567',
+            'tipo_vehiculo' => 'moto',
+        ])->assertSessionHasNoErrors();
+
+        return Repartidor::sole();
+    }
+
+    private function pedidoAsignado(Repartidor $repartidor): Pedido
+    {
+        $cliente = Cliente::create([
+            'nombre' => 'Marta', 'telefono' => '3009876543',
+            'direccion' => 'Calle 38 Sur # 40-10, Envigado', 'tipo' => 'regular',
+        ]);
+
+        $this->actingAs($this->admin)->post(route('pedidos.store'), [
+            'cliente_id' => $cliente->id,
+            'direccion_entrega' => $cliente->direccion,
+            'tipo_pago' => 'efectivo',
+            'costo_delivery' => 5000,
+            'items' => [['producto_id' => Producto::first()->id, 'cantidad' => 2]],
+        ])->assertSessionHasNoErrors();
+
+        $pedido = Pedido::sole();
+        $this->actingAs($this->admin)->post(route('entregas.asignar'), [
+            'pedido_id' => $pedido->id,
+            'repartidor_id' => $repartidor->id,
+        ])->assertSessionHasNoErrors();
+
+        return $pedido;
+    }
+
+    public function test_el_admin_aparece_para_vincularse_como_repartidor(): void
+    {
+        $this->actingAs($this->admin)->get(route('repartidores.create'))
+            ->assertOk()
+            ->assertSee('dueno@ejemplo.co');
+    }
+
+    public function test_el_admin_vinculado_ve_mis_entregas_en_el_menu(): void
+    {
+        $this->actingAs($this->admin)->get(route('dashboard'))
+            ->assertDontSee('Mis Entregas');
+
+        $this->registrarseComoRepartidor();
+
+        $this->actingAs($this->admin->fresh())->get(route('dashboard'))
+            ->assertSee('Mis Entregas');
+    }
+
+    public function test_el_admin_repartidor_entrega_su_pedido(): void
+    {
+        $repartidor = $this->registrarseComoRepartidor();
+        $pedido = $this->pedidoAsignado($repartidor);
+
+        $this->actingAs($this->admin)->get(route('repartidor.index'))
+            ->assertOk()
+            ->assertSee($pedido->numero);
+
+        $entrega = Entrega::sole();
+        $this->actingAs($this->admin)->post(route('repartidor.actualizar', $entrega), ['estado' => 'entregado'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('entregado', $pedido->fresh()->estado);
+        $this->assertSame('entregado', $entrega->fresh()->estado);
+        $this->assertSame('disponible', $repartidor->fresh()->estado);
+    }
+}

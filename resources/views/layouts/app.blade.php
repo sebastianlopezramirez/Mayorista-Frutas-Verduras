@@ -157,11 +157,11 @@
         <span class="brand-text">CRM Delivery</span>
     </div>
     <ul class="nav flex-column sidebar-nav py-2">
-        @role('repartidor')
+        @if(auth()->user()->hasRole('repartidor') || auth()->user()->repartidor)
         <li><a href="{{ route('repartidor.index') }}" class="nav-link {{ request()->routeIs('repartidor.*') ? 'active' : '' }}">
             <i class="bi bi-bicycle"></i><span>Mis Entregas</span>
         </a></li>
-        @endrole
+        @endif
 
         <li><a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
             <i class="bi bi-speedometer2"></i><span>Dashboard</span>
