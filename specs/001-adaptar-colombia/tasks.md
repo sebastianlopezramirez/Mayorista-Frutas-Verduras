@@ -1,8 +1,8 @@
 ---
 tipo: tareas
 spec: "001"
-estado: en curso
-actualizado: 2026-12-19
+estado: completada
+actualizado: 2026-12-20
 ---
 # Tareas — Spec 001 · Adaptar CRM Delivery a Colombia
 Cada tarea: test primero, `php artisan test` en verde, commit y PARAR. Orden por dependencia.
@@ -35,4 +35,4 @@ Cada tarea: test primero, `php artisan test` en verde, commit y PARAR. Orden por
 - [x] T15. Botón "Borrar productos de ejemplo" (solo admin). (RF-15) Hecho cuando: `DatosInicialesTest::borra_solo_ejemplos` en verde.
 
 **Bloque G · Cierre**
-- [ ] T16. Prueba de punta a punta en local: cliente nuevo, 2 lb de tomate, pago en efectivo, comprobante con $ y hora de Colombia. (criterio de finalización) Hecho cuando: sebastian lo ve funcionar en su navegador.
+- [x] T16. Prueba de punta a punta en local: cliente nuevo, 2 lb de tomate, pago en efectivo, comprobante con $ y hora de Colombia. (criterio de finalización) Hecho cuando: sebastian lo ve funcionar en su navegador.

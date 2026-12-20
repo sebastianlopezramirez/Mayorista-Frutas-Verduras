@@ -5,14 +5,14 @@ nombre: Adaptar CRM Delivery a Colombia
 objetivo: "Que el sistema trabaje en COP, hora de Bogotá, medios de pago, datos y textos de Colombia, y acepte pedidos por libra"
 fase: 6
 fase_nombre: Validación
-estado: aprobada
+estado: cerrada
 etapa: 0
 entrega: 
 rf: 16
 actualizado: 2026-12-20
 ---
 # Spec 001 — Adaptar CRM Delivery a Colombia
-> TL;DR: deja CRM Delivery listo para Colombia (COP, hora de Bogotá, pagos, cédula, comprobante por WhatsApp, libras, datos iniciales) · RF-1..RF-16 · Estado: aprobada (2026-12-19)
+> TL;DR: deja CRM Delivery listo para Colombia (COP, hora de Bogotá, pagos, cédula, comprobante por WhatsApp, libras, datos iniciales) · RF-1..RF-16 · Estado: cerrada (2026-12-20, validación SÍ)
 
 ## Contexto y objetivo
 CRM Delivery viene configurado para Perú. Hallazgos en el código (2026-12-19): Yape y Plin en 7 archivos, RUC en 11, DNI en 8, símbolo "S/" en 34, moneda PEN en 33, boleta/factura en 5. Métodos de pago en BD: efectivo, tarjeta, transferencia, yape, plin, otro. Dinero en `decimal(10,2)`, `pedido_items.cantidad` entero, zona horaria UTC.

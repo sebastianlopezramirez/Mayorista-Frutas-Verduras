@@ -1,11 +1,11 @@
 ---
 tipo: validacion
 spec: "001"
-estado: borrador
+estado: cerrada
 actualizado: 2026-12-20
 ---
 # Validación — Spec 001 · Adaptar CRM Delivery a Colombia
-> TL;DR: 16 de 16 RF con test automático en verde (51 tests, 169 aserciones, 2026-12-20). RNF-1, RNF-2 y RNF-3 cumplidos. Falta solo la demo manual de T16 (entrega) en el navegador de sebastian para cerrar la spec.
+> TL;DR: 16 de 16 RF con test automático en verde (60 tests, 205 aserciones al cierre, 2026-12-20). RNF-1, RNF-2 y RNF-3 cumplidos. Demo de punta a punta vista por sebastian, incluida la entrega. **Veredicto: SÍ · spec cerrada.**
 
 | RF | Test / evidencia | Resultado |
 |---|---|---|
@@ -34,7 +34,7 @@ actualizado: 2026-12-20
 ## Criterios de finalización
 - [x] Test de ejemplo de Laravel corregido (`ExampleTest`: `/` redirige al panel o al login).
 - [x] RNF-1, RNF-2 y RNF-3 cumplidos.
-- [ ] Pedido de punta a punta en local (T16): cliente con celular, 2 lb de tomate, efectivo, comprobante con $ y hora de Colombia — **visto por sebastian el 2026-12-19**; falta la entrega (ver Demo manual).
+- [x] Pedido de punta a punta en local (T16): cliente con celular, pedido en libras, efectivo, comprobante con $ y hora de Colombia (2026-12-19) y entrega (2026-12-20).
 
 ## Demo manual
 Hecha por sebastian el 2026-12-19 en `php artisan serve --no-reload`: cliente nuevo, pedido en libras, totales, comprobante y WhatsApp. Ajustes pedidos y hechos: nota "precios por libra" (`49c7836`) y menú con scroll (`e42ceca`).
@@ -45,5 +45,13 @@ Pendiente (2026-12-20): la entrega. Hallazgo: el admin no podía vincularse como
 3. Menú "Mis Entregas" → abrir la entrega → pulsar **Entregado al cliente** (el navegador puede pedir la ubicación: se puede negar).
 4. Ver el pedido en estado "Entregado" con la hora de Colombia.
 
+Resultado (2026-12-20, 2:24 p. m. hora de Colombia): sebastian asignó PED-20261218-0001 a Gustavo Petro (usuario repartidor de prueba), lo marcó **Entregado al cliente** desde "Mis Entregas" y lo vio "Entregado" en la lista de pedidos. En la BD: entrega y pedido `entregado`, `fecha_entrega` 2026-12-20 14:24:55 (America/Bogota) y repartidor de vuelta a `disponible`.
+
+Arreglos que salieron de la demo (con test cada uno): carpeta temporal de PHP en Herd (foto, sin código), ruta `repartidores/{repartidor}` (`f06b13f`), vincular usuario al editar (`762b0b4`), Eliminar repartidor + entrada directa a "Mis Entregas" (`2026871`), tarjeta de "Mis Entregas" sin enlaces anidados (`a1ce5d6`).
+
 ## Veredicto: ¿spec cumplida?
-**Casi.** Todo lo automático está en verde. Se cierra (veredicto **SÍ**, estado `cerrada`) cuando sebastian haga los 4 pasos de la demo y diga que funciona. Lo que se vio raro del flujo del pedido (pasos poco claros, "Entregas" vacío hasta asignar) queda fuera de esta spec: va en la spec de los pasos del pedido con el coordinador en el centro.
+**SÍ** (sebastian, 2026-12-20: "está súper bien, sigamos"). Spec 001 **cerrada**.
+
+Observaciones para specs siguientes (no bloquean):
+- El pago en efectivo sigue "Pendiente" después de entregar: se registra aparte en Pagos. Va en la spec de los pasos del pedido (¿el repartidor confirma que recibió el efectivo?).
+- Los pasos del pedido (pendiente → preparar → listo → asignar → en camino → entregado) se sienten poco claros: spec propia con el coordinador en el centro.
