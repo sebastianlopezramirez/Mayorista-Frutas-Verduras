@@ -91,6 +91,12 @@
                     @can('editar repartidores')
                     <a href="{{ route('repartidores.edit', $rep) }}" class="btn btn-sm btn-outline-warning flex-fill"><i class="bi bi-pencil me-1"></i>Editar</a>
                     @endcan
+                    @can('eliminar repartidores')
+                    <form method="POST" action="{{ route('repartidores.destroy', $rep) }}" onsubmit="return confirm('¿Eliminar a {{ $rep->nombre_completo }}? Si ya tiene entregas, solo se desactiva.')">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
+                    </form>
+                    @endcan
                 </div>
             </div>
         </div>

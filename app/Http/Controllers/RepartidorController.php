@@ -127,10 +127,18 @@ class RepartidorController extends Controller
 
     public function destroy(Repartidor $repartidor)
     {
-        $repartidor->update(['activo' => false, 'estado' => 'inactivo']);
+        // Con entregas se conserva el historial: solo se desactiva. Sin entregas se elimina.
+        if ($repartidor->entregas()->exists()) {
+            $repartidor->update(['activo' => false, 'estado' => 'inactivo']);
+
+            return redirect()->route('repartidores.index')
+                ->with('success', "{$repartidor->nombre_completo} tiene entregas: se desactivó para conservar el historial.");
+        }
+
+        $repartidor->delete();
 
         return redirect()->route('repartidores.index')
-            ->with('success', 'Repartidor desactivado.');
+            ->with('success', "Repartidor {$repartidor->nombre_completo} eliminado.");
     }
 
     public function cambiarEstado(Request $request, Repartidor $repartidor)

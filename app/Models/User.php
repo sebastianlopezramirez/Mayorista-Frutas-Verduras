@@ -10,7 +10,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRoles;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     protected $fillable = [
         'name',
@@ -42,6 +42,18 @@ class User extends Authenticatable
         return $this->hasOne(Repartidor::class);
     }
 
+    /**
+     * Pantalla de entrada: quien no ve el panel pero es repartidor va a "Mis Entregas".
+     */
+    public function rutaDeInicio(): string
+    {
+        if (! $this->can('ver dashboard') && $this->repartidor()->exists()) {
+            return route('repartidor.index');
+        }
+
+        return route('dashboard');
+    }
+
     public function getNombreRolAttribute(): string
     {
         return $this->getRoleNames()->first() ?? 'Sin rol';
@@ -50,9 +62,10 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute(): string
     {
         if ($this->avatar) {
-            return asset('storage/' . $this->avatar);
+            return asset('storage/'.$this->avatar);
         }
         $inicial = strtoupper(substr($this->name, 0, 1));
+
         return "https://ui-avatars.com/api/?name={$this->name}&background=0D6EFD&color=fff&size=128";
     }
 }

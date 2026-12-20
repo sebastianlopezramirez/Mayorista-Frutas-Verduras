@@ -21,7 +21,7 @@ use App\Http\Controllers\ZonaController;
 use Illuminate\Support\Facades\Route;
 
 // Redirect raíz al dashboard
-Route::get('/', fn () => redirect()->route('dashboard'));
+Route::get('/', fn () => redirect(auth()->user()?->rutaDeInicio() ?? route('dashboard')));
 
 // Rutas autenticadas
 Route::middleware(['auth'])->group(function () {
@@ -79,7 +79,8 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('can:ver repartidores')->group(function () {
         // Laravel singulariza en inglés ("repartidore"); se fija el nombre en español.
         Route::resource('repartidores', RepartidorController::class)
-            ->parameters(['repartidores' => 'repartidor']);
+            ->parameters(['repartidores' => 'repartidor'])
+            ->middlewareFor('destroy', 'can:eliminar repartidores');
         Route::post('/repartidores/{repartidor}/estado', [RepartidorController::class, 'cambiarEstado'])
             ->name('repartidores.cambiar-estado');
     });

@@ -11,9 +11,17 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="page-title">{{ $repartidor->nombre_completo }}</h4>
+    <div class="d-flex gap-2">
     @can('editar repartidores')
     <a href="{{ route('repartidores.edit', $repartidor) }}" class="btn btn-warning"><i class="bi bi-pencil me-1"></i>Editar</a>
     @endcan
+    @can('eliminar repartidores')
+    <form method="POST" action="{{ route('repartidores.destroy', $repartidor) }}" class="d-inline" onsubmit="return confirm('¿Eliminar a {{ $repartidor->nombre_completo }}? Si ya tiene entregas, solo se desactiva.')">
+        @csrf @method('DELETE')
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Eliminar</button>
+    </form>
+    @endcan
+    </div>
 </div>
 <div class="row g-3">
     <div class="col-lg-4">
