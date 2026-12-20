@@ -17,12 +17,12 @@ Cada tarea: test primero, `php artisan test` en verde, commit. Se trabaja **por 
 - [x] T5. Sección "Ciclo de pedidos" en Configuración (días de pedido y de entrega, anticipación, franjas, WhatsApp del negocio). (RF-11, 16) Hecho cuando: `ConfiguracionCicloTest` en verde.
 
 **Bloque C · Entrada con el celular**
-- [ ] T6. `/pedir` público + validación del celular + límite de 10 intentos por minuto. (RF-1, 2, RNF-3) Hecho cuando: `PedirCelularTest` en verde.
-- [ ] T7. Cliente existente: saludo con primer nombre y dirección enmascarada; cliente nuevo: datos + frecuencia. (RF-3, 4, 5, 19) Hecho cuando: `PedirClienteTest` (incluye autorización: no se ve dirección completa, cédula ni apellido) en verde.
+- [x] T6. `/pedir` público + validación del celular + límite de 10 intentos por minuto. (RF-1, 2, RNF-3) Hecho cuando: `PedirCelularTest` en verde.
+- [x] T7. Cliente existente: saludo con primer nombre y dirección enmascarada (o dirección nueva para este pedido); cliente nuevo: datos. (RF-3, 4, 5) — la frecuencia (RF-19) pasa a T9, junto a la fecha de entrega. Hecho cuando: `PedirClienteTest` (incluye autorización: no se ve dirección completa, cédula ni apellido) en verde.
 
 **Bloque D · Catálogo, entrega y confirmación**
 - [ ] T8. Catálogo móvil por categoría con libra/unidad + carrito en sesión. (RF-6, 8, 9) Hecho cuando: `PedirCatalogoTest` en verde.
-- [ ] T9. Paso de entrega: fechas y franjas válidas, quién recibe, dónde dejarlo, comentarios, pago al recibir. (RF-12, 13, 14) Hecho cuando: `PedirEntregaTest` en verde.
+- [ ] T9. Paso de entrega: fechas y franjas válidas, quién recibe, dónde dejarlo, comentarios, pago al recibir y frecuencia. (RF-12, 13, 14, 19) Hecho cuando: `PedirEntregaTest` en verde.
 - [ ] T10. Resumen + confirmar con `PedidoClienteService` (precios de hoy, Pendiente, origen cliente, un pedido por fecha) + "Pedido recibido" con comprobante y WhatsApp. (RF-10, 15, 16, 20) Hecho cuando: `PedirConfirmarTest` en verde.
 
 **Bloque E · Repetir, cancelar y olvidé**

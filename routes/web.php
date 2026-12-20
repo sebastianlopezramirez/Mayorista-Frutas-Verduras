@@ -16,12 +16,24 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RepartidorController;
 use App\Http\Controllers\RepartidorPanelController;
 use App\Http\Controllers\ReporteController;
+use App\Http\Controllers\Tienda\PedirController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\ZonaController;
 use Illuminate\Support\Facades\Route;
 
 // Redirect raíz al dashboard
 Route::get('/', fn () => redirect(auth()->user()?->rutaDeInicio() ?? route('dashboard')));
+
+// Spec 002 · el cliente pide desde el celular (público, sin clave)
+Route::prefix('pedir')->name('tienda.')->controller(PedirController::class)->group(function () {
+    Route::get('/', 'inicio')->name('inicio');
+    Route::post('/celular', 'celular')->name('celular')->middleware('throttle:10,1');
+    Route::get('/hola', 'hola')->name('hola');
+    Route::post('/direccion', 'direccion')->name('direccion');
+    Route::get('/datos', 'datos')->name('datos');
+    Route::post('/datos', 'guardarDatos')->name('datos.guardar');
+    Route::get('/catalogo', 'catalogo')->name('catalogo');
+});
 
 // Rutas autenticadas
 Route::middleware(['auth'])->group(function () {
