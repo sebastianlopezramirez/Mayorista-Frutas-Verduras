@@ -3,16 +3,16 @@ tipo: spec
 spec: "002"
 nombre: El cliente pide desde el celular
 objetivo: "Que un hogar de Envigado haga y repita su pedido desde el celular, solo con su número, por libra o por unidad, para una fecha y franja según el ciclo semanal de la mayorista"
-fase: 1
-fase_nombre: Spec
-estado: borrador
+fase: 3
+fase_nombre: Plan
+estado: aprobada
 etapa: 1
 entrega: 
 rf: 21
 actualizado: 2026-12-20
 ---
 # Spec 002 — El cliente pide desde el celular
-> TL;DR: página pública para el cliente: entra con su celular, elige productos por libra **o** por unidad, fecha según el ciclo de la mayorista (pide de lunes a sábado, recibe desde 2 días después hasta el lunes siguiente) y franja, datos de entrega, paga al recibir, puede repetir su último pedido, cancelarlo hasta el día anterior o avisar "Olvidé hacer mi pedido" · RF-1..RF-21 · Estado: borrador
+> TL;DR: página pública para el cliente: entra con su celular, elige productos por libra **o** por unidad, fecha según el ciclo de la mayorista (pide de lunes a sábado, recibe desde 2 días después hasta el lunes siguiente) y franja, datos de entrega, paga al recibir, puede repetir su último pedido, cancelarlo hasta el día anterior o avisar "Olvidé hacer mi pedido" · RF-1..RF-21 · Estado: aprobada (2026-12-20)
 
 ## Contexto y objetivo
 Hoy solo el admin crea pedidos (spec 001 cerrada el 2026-12-20). El brief (v1, puntos 3, 6, 8 y 9) pide que el cliente haga su pedido desde el celular, elija peso o unidad, fecha con 2 días de anticipación y franja, y pueda volver a pedir fácil. La retención (≥ 6 de 10 hogares a los 2 meses) depende de que repetir sea muy fácil.
@@ -107,4 +107,4 @@ La constitución manda: vistas de cliente como PWA dentro del mismo Laravel (pri
 - Clarificación (sebastian, 2026-12-20): a) **sí** se pregunta la frecuencia (RF-19). b) Se trabaja con el **ciclo de la mayorista**: precios nuevos desde el martes, pedidos hasta el sábado como máximo, entregas posibles domingo y lunes, para pedidos del martes entrega a los 2 días, y **el lunes también se puede pedir, con entrega el miércoles** (corrección de sebastian, 2026-12-20) (RF-11, RF-12, RF-12b); esto **reemplaza** el "martes y viernes" de P3. c) **No** se permiten dos pedidos para la misma fecha, pero se agrega **"Olvidé hacer mi pedido"** para no perder al cliente que deja todo para el final; el negocio responde si puede o propone otra fecha (RF-20, RF-21). d) WhatsApp del negocio: **313 792 1336** (RF-16).
 
 ## Dudas abiertas
-- Confirmar la lectura del ciclo: pedidos de lunes a sábado (domingo cerrado), entregas de miércoles a lunes (martes no), mínimo 2 días y como máximo hasta el lunes siguiente.
+- Ciclo confirmado por sebastian ("correcto", 2026-12-20) con la corrección del lunes. El **martes no se entrega**: confirmado por sebastian ("sí", 2026-12-20), con lo que la spec queda aprobada.
