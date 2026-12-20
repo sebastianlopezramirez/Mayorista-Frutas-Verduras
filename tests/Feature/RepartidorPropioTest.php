@@ -91,6 +91,16 @@ class RepartidorPropioTest extends TestCase
             ->assertSee('Mis Entregas');
     }
 
+    public function test_se_ven_el_detalle_y_la_edicion_del_repartidor(): void
+    {
+        $repartidor = $this->registrarseComoRepartidor();
+
+        $this->actingAs($this->admin)->get(route('repartidores.show', $repartidor))
+            ->assertOk()->assertSee('Sebastián López');
+        $this->actingAs($this->admin)->get(route('repartidores.edit', $repartidor))
+            ->assertOk()->assertSee('1036123456');
+    }
+
     public function test_el_admin_repartidor_entrega_su_pedido(): void
     {
         $repartidor = $this->registrarseComoRepartidor();

@@ -77,7 +77,9 @@ Route::middleware(['auth'])->group(function () {
 
     // Repartidores
     Route::middleware('can:ver repartidores')->group(function () {
-        Route::resource('repartidores', RepartidorController::class);
+        // Laravel singulariza en inglés ("repartidore"); se fija el nombre en español.
+        Route::resource('repartidores', RepartidorController::class)
+            ->parameters(['repartidores' => 'repartidor']);
         Route::post('/repartidores/{repartidor}/estado', [RepartidorController::class, 'cambiarEstado'])
             ->name('repartidores.cambiar-estado');
     });
