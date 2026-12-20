@@ -206,6 +206,7 @@
                 <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ $pedido->direccion_entrega }}</div>
                 @if($pedido->distrito_entrega)<div class="text-muted small">{{ $pedido->distrito_entrega }}</div>@endif
                 @if($pedido->referencia_entrega)<div class="text-info small mt-1"><i class="bi bi-info-circle me-1"></i>{{ $pedido->referencia_entrega }}</div>@endif
+                @include('pedidos._datos_entrega')
                 <a href="{{ route('clientes.show', $pedido->cliente) }}" class="btn btn-sm btn-outline-info mt-2">Ver cliente</a>
                 @endif
             </div>
@@ -255,8 +256,12 @@
             <div class="card-header"><i class="bi bi-info-circle me-2"></i>Información</div>
             <div class="card-body small">
                 <div class="mb-1"><strong>Creado:</strong> {{ $pedido->created_at->format('d/m/Y H:i') }}</div>
+                @if($pedido->origen === 'cliente')
+                <div class="mb-1"><span class="badge bg-info-subtle text-info-emphasis"><i class="bi bi-phone me-1"></i>Pedido hecho por el cliente desde el celular</span></div>
+                @else
                 <div class="mb-1"><strong>Operador:</strong> {{ $pedido->operador?->name }}</div>
-                @if($pedido->fecha_programada)<div class="mb-1"><strong>Programado:</strong> {{ $pedido->fecha_programada->format('d/m H:i') }}</div>@endif
+                @endif
+                @if($pedido->fuera_de_plazo)<div class="mb-1"><span class="badge bg-danger">Fuera de plazo</span> <span class="text-muted">confirmar con el cliente si se puede o proponer otra fecha</span></div>@endif
                 @if($pedido->fecha_entrega)<div class="mb-1"><strong>Entregado:</strong> {{ $pedido->fecha_entrega->format('d/m/Y H:i') }}</div>@endif
                 @if($pedido->notas)<div class="mt-2 p-2 bg-light rounded"><small><strong>Notas:</strong> {{ $pedido->notas }}</small></div>@endif
                 @if($pedido->motivo_cancelacion)<div class="mt-2 p-2 bg-danger-subtle rounded"><small><strong>Cancelación:</strong> {{ $pedido->motivo_cancelacion }}</small></div>@endif

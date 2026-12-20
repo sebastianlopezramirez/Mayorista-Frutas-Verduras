@@ -24,13 +24,15 @@
         <a href="tel:{{ $entrega->pedido->cliente->telefono }}" class="btn btn-sm btn-success me-2">
             <i class="bi bi-telephone me-1"></i>Llamar
         </a>
-        <a href="https://wa.me/51{{ preg_replace('/\D/','',$entrega->pedido->cliente->telefono) }}" target="_blank" class="btn btn-sm btn-success">
+        {{-- Colombia (+57): el CRM original usaba el código de Perú. --}}
+        <a href="https://wa.me/57{{ substr(preg_replace('/\D/','',$entrega->pedido->cliente->telefono), -10) }}" target="_blank" class="btn btn-sm btn-success">
             <i class="bi bi-whatsapp me-1"></i>WhatsApp
         </a>
         @endif
         <hr>
         <div><i class="bi bi-geo-alt me-1"></i><strong>Dirección:</strong> {{ $entrega->pedido->direccion_entrega }}</div>
         @if($entrega->pedido->referencia_entrega)<div class="text-muted small">Ref: {{ $entrega->pedido->referencia_entrega }}</div>@endif
+        @include('pedidos._datos_entrega', ['pedido' => $entrega->pedido])
         <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($entrega->pedido->direccion_entrega) }}" target="_blank" class="btn btn-sm btn-primary mt-2">
             <i class="bi bi-map me-1"></i>Abrir en Google Maps
         </a>
@@ -42,7 +44,7 @@
     <ul class="list-group list-group-flush">
         @foreach($entrega->pedido->items as $i)
         <li class="list-group-item d-flex justify-content-between">
-            <div><strong>{{ $i->cantidad }}×</strong> {{ $i->nombre_producto }}
+            <div><strong>{{ $i->cantidad_texto }}</strong> {{ $i->nombre_producto }}
                 @if($i->notas)<br><small class="text-muted">{{ $i->notas }}</small>@endif
             </div>
             <span>@cop($i->subtotal)</span>

@@ -31,5 +31,6 @@ Cada tarea: test primero, `php artisan test` en verde, commit. Se trabaja **por 
 - [x] T13. "Olvidé hacer mi pedido" (domingo o sin fechas) → Pendiente "Fuera de plazo". (RF-12b, 21) Hecho cuando: `PedirOlvideTest` en verde.
 
 **Bloque F · Admin, repartidor y cierre**
-- [ ] T14. Admin y repartidor ven franja, quién recibe, dónde dejarlo, origen y "Fuera de plazo". (RF-13, 16, 21) Hecho cuando: `PedidoDatosEntregaTest` en verde.
+- [x] T14. Admin y repartidor ven franja, quién recibe, dónde dejarlo, origen y "Fuera de plazo". (RF-13, 16, 21) Hecho cuando: `PedidoDatosEntregaTest` en verde.
 - [ ] T15. Pantallas del cliente sin proveedores y sin desplazamiento horizontal + prueba en el celular de sebastian. (RNF-2, RNF-4, criterios de finalización) Hecho cuando: tests en verde y sebastian lo ve funcionar en su celular.
+  - Parte automática lista (`TiendaMovilTest` en verde, 2026-12-20). Falta: sebastian lo prueba en su celular.

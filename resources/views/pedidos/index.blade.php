@@ -77,6 +77,8 @@
                     <tr>
                         <td class="ps-3">
                             <a href="{{ route('pedidos.show', $pedido) }}" class="fw-bold text-decoration-none">{{ $pedido->numero }}</a>
+                            @if($pedido->origen === 'cliente')<span class="badge bg-info-subtle text-info-emphasis ms-1" title="Hecho por el cliente"><i class="bi bi-phone"></i> Celular</span>@endif
+                            @if($pedido->fuera_de_plazo)<div><span class="badge bg-danger">Fuera de plazo</span></div>@endif
                         </td>
                         <td>
                             <div class="fw-semibold">{{ $pedido->cliente?->nombre_completo ?? '—' }}</div>
