@@ -38,10 +38,11 @@
     <div class="card-header"><i class="bi bi-list-check me-2"></i>Mis pedidos asignados</div>
     <div class="list-group list-group-flush">
         @forelse($entregas as $e)
-        <a href="{{ route('repartidor.entrega', $e) }}" class="list-group-item list-group-item-action">
-            <div class="d-flex justify-content-between align-items-start">
+        {{-- Sin enlaces anidados: el número abre la entrega y el teléfono llama. --}}
+        <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-start gap-3">
                 <div>
-                    <strong>{{ $e->pedido->numero }}</strong>
+                    <a href="{{ route('repartidor.entrega', $e) }}" class="fw-bold text-decoration-none">{{ $e->pedido->numero }}</a>
                     <span class="badge bg-{{ $e->estado_badge ?? 'info' }} ms-2">{{ ucfirst(str_replace('_',' ', $e->estado)) }}</span>
                     <div class="mt-1">
                         <i class="bi bi-person me-1"></i>{{ $e->pedido->cliente->nombre }}
@@ -53,10 +54,11 @@
                 </div>
                 <div class="text-end">
                     <div class="fw-bold text-success">@cop($e->pedido->total)</div>
-                    <small class="text-muted">{{ ucfirst($e->pedido->tipo_pago) }}</small>
+                    <small class="text-muted d-block">{{ ucfirst($e->pedido->tipo_pago) }}</small>
+                    <a href="{{ route('repartidor.entrega', $e) }}" class="btn btn-sm btn-primary mt-2"><i class="bi bi-box-arrow-in-right me-1"></i>Ver entrega</a>
                 </div>
             </div>
-        </a>
+        </div>
         @empty
         <div class="list-group-item text-center text-muted py-4">
             <i class="bi bi-emoji-smile fs-2 d-block mb-2"></i>

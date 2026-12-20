@@ -163,9 +163,11 @@
         </a></li>
         @endif
 
+        @can('ver dashboard')
         <li><a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
             <i class="bi bi-speedometer2"></i><span>Dashboard</span>
         </a></li>
+        @endcan
 
         @can('ver pedidos')
         <div class="sidebar-section">Operaciones</div>

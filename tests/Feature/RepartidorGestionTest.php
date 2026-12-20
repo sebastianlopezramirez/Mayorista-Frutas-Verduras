@@ -108,6 +108,33 @@ class RepartidorGestionTest extends TestCase
         $this->get(route('repartidor.index'))->assertOk()->assertSee('Mis Entregas');
     }
 
+    public function test_el_panel_del_repartidor_se_ve_bien(): void
+    {
+        $usuario = tap(User::factory()->create())->assignRole('repartidor');
+        $repartidor = $this->repartidor(['user_id' => $usuario->id]);
+        $cliente = Cliente::create([
+            'nombre' => 'Jonathan', 'telefono' => '3011368621',
+            'direccion' => 'Cra 41 # 40 Sur 15, Envigado', 'tipo' => 'regular',
+        ]);
+        $pedido = Pedido::create([
+            'numero' => 'PED-2', 'cliente_id' => $cliente->id, 'user_id' => $this->admin->id,
+            'direccion_entrega' => $cliente->direccion, 'estado' => 'en_camino', 'tipo_pago' => 'efectivo', 'total' => 35400,
+        ]);
+        $entrega = Entrega::create([
+            'pedido_id' => $pedido->id, 'repartidor_id' => $repartidor->id, 'asignado_por' => $this->admin->id,
+            'estado' => 'asignado', 'fecha_asignacion' => now(),
+        ]);
+
+        $html = $this->actingAs($usuario)->get(route('repartidor.index'))->assertOk()
+            ->assertSee(route('repartidor.entrega', $entrega))
+            ->assertSee('tel:3011368621', false)
+            ->assertDontSee(route('dashboard'))
+            ->getContent();
+
+        // Un enlace dentro de otro enlace desarma la tarjeta en el navegador.
+        $this->assertDoesNotMatchRegularExpression('#<a\b(?:(?!</a>).)*<a\b#s', $html);
+    }
+
     public function test_el_admin_sigue_entrando_al_panel(): void
     {
         $this->post(route('login'), ['email' => 'dueno@ejemplo.co', 'password' => 'clave-de-prueba-123'])
