@@ -12,7 +12,7 @@ rf: 21
 actualizado: 2026-12-20
 ---
 # Spec 002 — El cliente pide desde el celular
-> TL;DR: página pública para el cliente: entra con su celular, elige productos por libra **o** por unidad, fecha según el ciclo de la mayorista (pide de martes a sábado, recibe desde 2 días después hasta el lunes) y franja, datos de entrega, paga al recibir, puede repetir su último pedido, cancelarlo hasta el día anterior o avisar "Olvidé hacer mi pedido" · RF-1..RF-21 · Estado: borrador
+> TL;DR: página pública para el cliente: entra con su celular, elige productos por libra **o** por unidad, fecha según el ciclo de la mayorista (pide de lunes a sábado, recibe desde 2 días después hasta el lunes siguiente) y franja, datos de entrega, paga al recibir, puede repetir su último pedido, cancelarlo hasta el día anterior o avisar "Olvidé hacer mi pedido" · RF-1..RF-21 · Estado: borrador
 
 ## Contexto y objetivo
 Hoy solo el admin crea pedidos (spec 001 cerrada el 2026-12-20). El brief (v1, puntos 3, 6, 8 y 9) pide que el cliente haga su pedido desde el celular, elija peso o unidad, fecha con 2 días de anticipación y franja, y pueda volver a pedir fácil. La retención (≥ 6 de 10 hogares a los 2 meses) depende de que repetir sea muy fácil.
@@ -46,9 +46,9 @@ La constitución manda: vistas de cliente como PWA dentro del mismo Laravel (pri
 - RF-10: EL SISTEMA cobrará lo pedido por unidad por las unidades exactas entregadas y lo pedido por libra por el peso exacto entregado, nunca más de lo pedido (cero tolerancia).
 
 **Fecha, franja y datos de entrega**
-- RF-11: EL SISTEMA trabajará con un **ciclo semanal** que el admin puede configurar: días en que se reciben pedidos, días de entrega, anticipación mínima y franjas. Al instalar: pedidos de **martes a sábado** (la mercancía y los precios nuevos llegan desde el martes); entregas de **jueves a lunes**; anticipación **2 días**; franjas **8:00–12:00** y **14:00–18:00**.
-- RF-12: CUANDO el cliente pide en un día de pedidos, EL SISTEMA le ofrecerá solo fechas de entrega que sean día de entrega, estén al menos 2 días después de hoy (hora de Colombia) y no pasen del **lunes que cierra ese ciclo** (p. ej. pide el martes → jueves a lunes; pide el sábado → lunes). Rechazará en el servidor cualquier otra fecha o franja.
-- RF-12b: MIENTRAS no sea día de pedidos (domingo y lunes, al instalar) o no quede ninguna fecha válida, EL SISTEMA mostrará "Recibimos pedidos de martes a sábado; el martes hay precios nuevos" y el botón "Olvidé hacer mi pedido" (RF-21).
+- RF-11: EL SISTEMA trabajará con un **ciclo semanal** que el admin puede configurar: días en que se reciben pedidos, días de entrega, anticipación mínima y franjas. Al instalar: pedidos de **lunes a sábado** (la mercancía y los precios nuevos llegan de martes a sábado); entregas de **miércoles a lunes** (el martes no se entrega); anticipación **2 días**; franjas **8:00–12:00** y **14:00–18:00**.
+- RF-12: CUANDO el cliente pide en un día de pedidos, EL SISTEMA le ofrecerá solo fechas de entrega que sean día de entrega, estén al menos 2 días después de hoy (hora de Colombia) y no pasen del **lunes siguiente** (p. ej. pide el lunes → miércoles a lunes siguiente; pide el martes → jueves a lunes; pide el sábado → solo lunes). Rechazará en el servidor cualquier otra fecha o franja.
+- RF-12b: MIENTRAS no sea día de pedidos (domingo, al instalar) o no quede ninguna fecha válida, EL SISTEMA mostrará "Recibimos pedidos de lunes a sábado" y el botón "Olvidé hacer mi pedido" (RF-21).
 - RF-13: EL SISTEMA pedirá, de forma opcional, quién recibe, dónde dejarlo (p. ej. portería) y comentarios, y los mostrará en el pedido del admin y del repartidor.
 
 **Pago y confirmación**
@@ -70,10 +70,11 @@ La constitución manda: vistas de cliente como PWA dentro del mismo Laravel (pri
 - RNF-4: ningún texto de las páginas del cliente nombra a un proveedor (constitución, principio 6).
 
 ## Casos límite
+- Pide el lunes: se ofrecen miércoles a lunes siguiente (el martes no se entrega).
 - Pide el martes: se ofrecen jueves, viernes, sábado, domingo y lunes.
 - Pide el viernes 11:30 p. m.: se ofrecen domingo y lunes (sábado queda a 1 día).
 - Pide el sábado: solo lunes.
-- Domingo o lunes: no se puede pedir en el flujo normal; solo "Olvidé hacer mi pedido".
+- Domingo: no se puede pedir en el flujo normal; solo "Olvidé hacer mi pedido".
 - Repetir un pedido con un producto que ya no está activo: se avisa y se quita; si queda vacío, no se puede confirmar.
 - Un producto cuyo precio por unidad se borra después: en "repetir" pasa a libra y se avisa.
 - Cancelar el día anterior a las 11:59 p. m.: se permite; a las 12:00 a. m. del día de entrega, ya no.
@@ -103,7 +104,7 @@ La constitución manda: vistas de cliente como PWA dentro del mismo Laravel (pri
 - P5 · Recurrencia (sebastian, 2026-12-20): **botón "Repetir mi último pedido"**, editable; nada automático.
 - P6 · Después de confirmar (sebastian, 2026-12-20): **queda Pendiente y el coordinador lo confirma**; pantalla "Pedido recibido" con comprobante y WhatsApp; el cliente **puede cancelar hasta 1 día antes**.
 
-- Clarificación (sebastian, 2026-12-20): a) **sí** se pregunta la frecuencia (RF-19). b) Se trabaja con el **ciclo de la mayorista**: precios nuevos desde el martes, pedidos hasta el sábado como máximo, entregas posibles domingo y lunes, y para pedidos del martes, entrega a los 2 días (RF-11, RF-12, RF-12b); esto **reemplaza** el "martes y viernes" de P3. c) **No** se permiten dos pedidos para la misma fecha, pero se agrega **"Olvidé hacer mi pedido"** para no perder al cliente que deja todo para el final; el negocio responde si puede o propone otra fecha (RF-20, RF-21). d) WhatsApp del negocio: **313 792 1336** (RF-16).
+- Clarificación (sebastian, 2026-12-20): a) **sí** se pregunta la frecuencia (RF-19). b) Se trabaja con el **ciclo de la mayorista**: precios nuevos desde el martes, pedidos hasta el sábado como máximo, entregas posibles domingo y lunes, para pedidos del martes entrega a los 2 días, y **el lunes también se puede pedir, con entrega el miércoles** (corrección de sebastian, 2026-12-20) (RF-11, RF-12, RF-12b); esto **reemplaza** el "martes y viernes" de P3. c) **No** se permiten dos pedidos para la misma fecha, pero se agrega **"Olvidé hacer mi pedido"** para no perder al cliente que deja todo para el final; el negocio responde si puede o propone otra fecha (RF-20, RF-21). d) WhatsApp del negocio: **313 792 1336** (RF-16).
 
 ## Dudas abiertas
-- Confirmar la lectura del ciclo: pedidos de martes a sábado, entregas de jueves a lunes, mínimo 2 días y sin pasar del lunes de ese ciclo.
+- Confirmar la lectura del ciclo: pedidos de lunes a sábado (domingo cerrado), entregas de miércoles a lunes (martes no), mínimo 2 días y como máximo hasta el lunes siguiente.
