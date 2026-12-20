@@ -71,7 +71,7 @@ class NotificacionService
         $lineas[] = 'Fecha: '.$pedido->created_at->format('d/m/Y');
         $lineas[] = '';
         foreach ($pedido->items as $item) {
-            $lineas[] = "• {$item->nombre_producto}: {$item->cantidad_texto} × ".Moneda::cop($item->precio_unitario).'/lb = '.Moneda::cop($item->subtotal);
+            $lineas[] = "• {$item->nombre_producto}: {$item->cantidad_texto} × ".Moneda::cop($item->precio_unitario).$item->sufijo_precio.' = '.Moneda::cop($item->subtotal);
         }
         $lineas[] = '';
         $lineas[] = 'Productos: '.Moneda::cop($pedido->subtotal);

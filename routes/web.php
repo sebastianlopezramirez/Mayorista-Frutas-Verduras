@@ -33,6 +33,12 @@ Route::prefix('pedir')->name('tienda.')->controller(PedirController::class)->gro
     Route::get('/datos', 'datos')->name('datos');
     Route::post('/datos', 'guardarDatos')->name('datos.guardar');
     Route::get('/catalogo', 'catalogo')->name('catalogo');
+    Route::post('/carrito', 'carrito')->name('carrito');
+    Route::get('/entrega', 'entrega')->name('entrega');
+    Route::post('/entrega', 'guardarEntrega')->name('entrega.guardar');
+    Route::get('/resumen', 'resumen')->name('resumen');
+    Route::post('/confirmar', 'confirmar')->name('confirmar');
+    Route::get('/recibido/{numero}', 'recibido')->name('recibido');
 });
 
 // Rutas autenticadas

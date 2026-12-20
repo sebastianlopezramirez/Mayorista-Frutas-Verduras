@@ -46,4 +46,10 @@ class PedidoItem extends Model
 
         return number_format($this->gramos, 0, ',', '.').' g';
     }
+
+    /** Spec 002 · RF-8: "/lb" o "/und" según cómo se pidió. */
+    public function getSufijoPrecioAttribute(): string
+    {
+        return $this->forma === 'unidad' ? '/und' : '/lb';
+    }
 }

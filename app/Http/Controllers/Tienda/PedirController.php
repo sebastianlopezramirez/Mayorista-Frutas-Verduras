@@ -3,8 +3,15 @@
 namespace App\Http\Controllers\Tienda;
 
 use App\Http\Controllers\Controller;
+use App\Models\Categoria;
 use App\Models\Cliente;
+use App\Models\Configuracion;
+use App\Models\Pedido;
+use App\Services\CalendarioService;
 use App\Services\ClienteService;
+use App\Services\NotificacionService;
+use App\Services\PedidoClienteService;
+use App\Services\PrecioService;
 use App\Support\Mascara;
 use Illuminate\Http\Request;
 
@@ -124,14 +131,178 @@ class PedirController extends Controller
         return redirect()->route('tienda.catalogo');
     }
 
-    /** RF-6 (se completa en T8) */
+    /** RF-6, RF-8: productos activos por categoría, con precio por libra y, si lo tiene, por unidad. */
     public function catalogo(Request $request)
     {
         if (! $this->cliente($request) || ! $request->session()->has('tienda.direccion')) {
             return redirect()->route('tienda.inicio');
         }
 
-        return view('tienda.catalogo');
+        $categorias = Categoria::activas()
+            ->with(['productos' => fn ($q) => $q->disponibles()->orderBy('nombre')])
+            ->get()
+            ->filter(fn ($c) => $c->productos->isNotEmpty());
+
+        $enCarrito = collect($request->session()->get('tienda.carrito', []))->keyBy('producto_id');
+
+        return view('tienda.catalogo', [
+            'categorias' => $categorias,
+            'enCarrito' => $enCarrito,
+            'precios' => app(PrecioService::class),
+        ]);
+    }
+
+    /** RF-8, RF-9 */
+    public function carrito(Request $request)
+    {
+        if (! $this->cliente($request)) {
+            return redirect()->route('tienda.inicio');
+        }
+
+        $request->validate([
+            'items' => 'required|array',
+            'items.*.cantidad' => 'required|integer|min:0|max:500',
+            'items.*.forma' => 'nullable|in:libra,unidad',
+        ], [
+            'items.required' => 'Elige al menos un producto.',
+            'items.*.cantidad.integer' => 'Escribe cantidades enteras (libras o unidades completas).',
+            'items.*.cantidad.min' => 'La cantidad no puede ser negativa.',
+        ]);
+
+        $carrito = [];
+        foreach ($request->input('items') as $productoId => $item) {
+            $cantidad = (int) $item['cantidad'];
+            if ($cantidad < 1) {
+                continue;
+            }
+            $carrito[] = ['producto_id' => (int) $productoId, 'forma' => $item['forma'] ?? 'libra', 'cantidad' => $cantidad];
+        }
+
+        if ($carrito === []) {
+            return back()->withErrors(['items' => 'Elige al menos un producto.'])->withInput();
+        }
+        if (count(app(PedidoClienteService::class)->lineas($carrito)) !== count($carrito)) {
+            return back()->withErrors(['items' => 'Algún producto ya no está disponible o no se vende por unidad.'])->withInput();
+        }
+
+        $request->session()->put('tienda.carrito', $carrito);
+
+        return redirect()->route('tienda.entrega');
+    }
+
+    /** RF-12, RF-13, RF-14, RF-19 */
+    public function entrega(Request $request)
+    {
+        $cliente = $this->cliente($request);
+        if (! $cliente) {
+            return redirect()->route('tienda.inicio');
+        }
+        if (! $request->session()->get('tienda.carrito')) {
+            return redirect()->route('tienda.catalogo');
+        }
+
+        $calendario = CalendarioService::desdeConfiguracion();
+
+        return view('tienda.entrega', [
+            'fechas' => $calendario->fechasDisponibles(now()),
+            'franjas' => $calendario->franjas(),
+            'cliente' => $cliente,
+            'previo' => $request->session()->get('tienda.entrega', []),
+        ]);
+    }
+
+    public function guardarEntrega(Request $request, PedidoClienteService $pedidos)
+    {
+        $cliente = $this->cliente($request);
+        if (! $cliente || ! $request->session()->get('tienda.carrito')) {
+            return redirect()->route('tienda.inicio');
+        }
+
+        $datos = $request->validate([
+            'fecha' => 'required|date_format:Y-m-d',
+            'franja' => 'required|string|max:20',
+            'tipo_pago' => 'required|in:efectivo,transferencia',
+            'quien_recibe' => 'nullable|string|max:100',
+            'donde_dejar' => 'nullable|string|max:150',
+            'notas' => 'nullable|string|max:500',
+            'frecuencia' => 'nullable|in:semanal,quincenal,mensual',
+        ], [
+            'fecha.required' => 'Elige el día de entrega.',
+            'franja.required' => 'Elige la franja de entrega.',
+            'tipo_pago.in' => 'Elige efectivo o transferencia al recibir.',
+        ]);
+
+        $calendario = CalendarioService::desdeConfiguracion();
+        if (! in_array($datos['franja'], $calendario->franjas(), true)) {
+            return back()->withErrors(['franja' => 'Esa franja no está disponible.'])->withInput();
+        }
+        if (! $calendario->esFechaValida($datos['fecha'], $datos['franja'], now())) {
+            return back()->withErrors(['fecha' => 'Ese día no está disponible para entregas.'])->withInput();
+        }
+        if ($pedidos->yaTienePedido($cliente, $datos['fecha'])) {
+            return back()->withErrors(['fecha' => 'Ya tienes un pedido para ese día. Puedes cancelarlo o escribirnos por WhatsApp.'])->withInput();
+        }
+
+        $request->session()->put('tienda.entrega', $datos);
+
+        return redirect()->route('tienda.resumen');
+    }
+
+    /** RF-15 */
+    public function resumen(Request $request, PedidoClienteService $pedidos)
+    {
+        $carrito = $request->session()->get('tienda.carrito');
+        $entrega = $request->session()->get('tienda.entrega');
+        if (! $this->cliente($request) || ! $carrito || ! $entrega) {
+            return redirect()->route('tienda.inicio');
+        }
+
+        $lineas = $pedidos->lineas($carrito);
+        $domicilio = $pedidos->domicilio();
+
+        return view('tienda.resumen', [
+            'lineas' => $lineas,
+            'domicilio' => $domicilio,
+            'total' => array_sum(array_column($lineas, 'subtotal')) + $domicilio,
+            'entrega' => $entrega,
+            'direccion' => $request->session()->get('tienda.direccion'),
+        ]);
+    }
+
+    /** RF-16, RF-20 */
+    public function confirmar(Request $request, PedidoClienteService $pedidos)
+    {
+        $cliente = $this->cliente($request);
+        $carrito = $request->session()->get('tienda.carrito');
+        $entrega = $request->session()->get('tienda.entrega');
+        if (! $cliente || ! $carrito || ! $entrega) {
+            return redirect()->route('tienda.inicio');
+        }
+
+        $pedido = $pedidos->confirmar(
+            $cliente, $carrito, $entrega,
+            (string) $request->session()->get('tienda.direccion', $cliente->direccion),
+            (bool) $request->session()->get('tienda.olvide', false),
+        );
+
+        $request->session()->forget(['tienda.carrito', 'tienda.entrega', 'tienda.olvide']);
+        $request->session()->push('tienda.pedidos', $pedido->numero);
+
+        return redirect()->route('tienda.recibido', $pedido->numero);
+    }
+
+    /** RF-16: solo lo ve la misma sesión que hizo el pedido. */
+    public function recibido(Request $request, string $numero, NotificacionService $notificaciones)
+    {
+        abort_unless(in_array($numero, $request->session()->get('tienda.pedidos', []), true), 404);
+        $pedido = Pedido::with('items')->where('numero', $numero)->firstOrFail();
+
+        $whatsapp = $notificaciones->linkWhatsapp(
+            Configuracion::obtener('empresa_whatsapp'),
+            "Hola, hice el pedido {$pedido->numero} para el ".$pedido->fecha_programada->format('d/m').'.'
+        );
+
+        return view('tienda.recibido', compact('pedido', 'whatsapp'));
     }
 
     private function cliente(Request $request): ?Cliente
