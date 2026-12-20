@@ -3,9 +3,9 @@ tipo: spec
 spec: "003"
 nombre: Despliegue en Railway
 objetivo: "Que la app corra en Railway con su base MySQL y una dirección pública, para probar /pedir desde el celular y empezar el piloto"
-fase: 5
-fase_nombre: Implementar
-estado: aprobada
+fase: 6
+fase_nombre: Validar
+estado: cerrada
 actualizado: 2026-12-20
 ---
 # Spec 003 · Despliegue en Railway
@@ -23,7 +23,7 @@ actualizado: 2026-12-20
 - sebastian abre `https://<app>.up.railway.app/pedir` en su celular, hace un pedido completo y lo ve en el admin (criterio heredado de la spec 002, T15).
 
 ## Tareas
-- [ ] T1. Repo listo: `trustProxies`, `start-container.sh` con `SEED_ON_START`, `ProduccionProxyTest`. (RF-2, RF-3)
-- [ ] T2. Railway: proyecto, MySQL, servicio desde GitHub, volumen en `/app/storage/app/public`, variables y dominio. (RF-1, RF-4, RF-5)
-- [ ] T3. sebastian pone `ADMIN_EMAIL` y `ADMIN_PASSWORD`; primer despliegue con datos iniciales; luego se quita `SEED_ON_START`. (RF-3, RF-6)
-- [ ] T4. Prueba en el celular de sebastian. (criterio de cierre)
+- [x] T1. Repo listo: `trustProxies`, `start-container.sh` con `SEED_ON_START`, `ProduccionProxyTest`. (RF-2, RF-3)
+- [x] T2. Railway: proyecto, MySQL, servicio desde GitHub, volumen en `/app/storage/app/public`, variables y dominio. (RF-1, RF-4, RF-5)
+- [x] T3. sebastian pone `ADMIN_EMAIL` y `ADMIN_PASSWORD`; primer despliegue con datos iniciales; luego se quita `SEED_ON_START`. (RF-3, RF-6)
+- [x] T4. Prueba en el celular de sebastian. (criterio de cierre)
