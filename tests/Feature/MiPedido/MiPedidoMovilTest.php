@@ -14,7 +14,7 @@ class MiPedidoMovilTest extends MiPedidoTestCase
         $paginas = [
             'ver' => $this->get(route('mipedido.ver', $pedido->codigo_cliente))->getContent(),
             'lista' => $this->withCookie(MiPedidoController::COOKIE, (string) $this->marta->id)->get(route('mipedido.index'))->getContent(),
-            'sin acceso' => $this->withoutCookie(MiPedidoController::COOKIE)->get(route('mipedido.ver', 'abc'))->getContent(),
+            'sin acceso' => $this->get(route('mipedido.ver', 'abc'))->getContent(),
         ];
 
         foreach ($paginas as $nombre => $html) {
