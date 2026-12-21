@@ -70,7 +70,14 @@ class MensajesPedido
         if ($pedido->repartidor) {
             $texto .= ' con '.$pedido->repartidor->nombre;
         }
-        $texto .= ".\nTotal a pagar: *".Moneda::cop($pedido->total_a_cobrar).'* (efectivo o transferencia al recibir).';
+        if ($pedido->saldo > 0) {
+            $texto .= ".\nTotal a pagar: *".Moneda::cop($pedido->saldo).'* (efectivo o transferencia al recibir).';
+        } else {
+            $texto .= ".\nTu pago ya está confirmado: no tienes que pagar nada al recibir.";
+        }
+        if ($pedido->pagado_de_mas > 0) {
+            $texto .= "\nComo llevamos menos peso, te devolvemos ".Moneda::cop($pedido->pagado_de_mas).'.';
+        }
         if ($faltantes) {
             $texto .= "\nSolo te cobramos lo que llevamos:\n• ".implode("\n• ", $faltantes);
         }

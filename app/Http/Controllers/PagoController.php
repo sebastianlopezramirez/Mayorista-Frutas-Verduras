@@ -54,6 +54,14 @@ class PagoController extends Controller
 
         $pedido = Pedido::findOrFail($request->pedido_id);
 
+        // Spec 004: nunca se cobra dos veces ni más de lo que falta.
+        if ($pedido->saldo <= 0) {
+            return back()->with('error', 'Este pedido ya está pagado.');
+        }
+        if ((int) $request->monto > $pedido->saldo) {
+            return back()->withErrors(['monto' => 'Solo faltan '.\App\Services\Moneda::cop($pedido->saldo).' por cobrar.']);
+        }
+
         $pago = Pago::create([
             'pedido_id' => $pedido->id,
             'registrado_por' => auth()->id(),
@@ -69,8 +77,8 @@ class PagoController extends Controller
         ]);
 
         // Actualizar estado de pago del pedido
-        $totalPagado = $pedido->pagos()->where('estado', 'completado')->sum('monto');
-        if ($totalPagado >= $pedido->total) {
+        $totalPagado = $pedido->pagado;
+        if ($totalPagado >= $pedido->total_a_cobrar) {
             $pedido->update(['estado_pago' => 'pagado']);
         } elseif ($totalPagado > 0) {
             $pedido->update(['estado_pago' => 'parcial']);

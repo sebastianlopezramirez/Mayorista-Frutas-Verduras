@@ -251,31 +251,40 @@ class PasosPedidoService
     }
 
     /**
-     * RF-13: el repartidor entregó y cobró el total final, en efectivo o por transferencia.
+     * RF-13: el repartidor entregó y cobró, en efectivo o por transferencia.
+     * Solo se cobra el saldo: si el coordinador ya confirmó el pago, no se registra otro
+     * (prueba de sebastian, 2026-12-21: el pago quedaba doble).
      */
-    public function entregarYCobrar(Entrega $entrega, User $usuario, string $metodo, ?float $lat = null, ?float $lng = null): Pedido
+    public function entregarYCobrar(Entrega $entrega, User $usuario, ?string $metodo, ?float $lat = null, ?float $lng = null): Pedido
     {
         $pedido = $entrega->pedido;
+        $saldo = $pedido->saldo;
 
-        if (! in_array($metodo, ['efectivo', 'transferencia'], true)) {
-            throw ValidationException::withMessages(['metodo' => 'El cobro es en efectivo o por transferencia.']);
-        }
         if ($entrega->estado !== 'en_camino' || $this->pasoActual($pedido) !== 'en_camino') {
             throw ValidationException::withMessages(['estado' => 'Esta entrega no está en camino.']);
         }
+        if ($saldo > 0 && ! in_array($metodo, ['efectivo', 'transferencia'], true)) {
+            throw ValidationException::withMessages(['metodo' => 'El cobro es en efectivo o por transferencia.']);
+        }
 
-        return DB::transaction(function () use ($entrega, $pedido, $usuario, $metodo, $lat, $lng) {
-            $monto = $pedido->total_a_cobrar;
+        return DB::transaction(function () use ($entrega, $pedido, $usuario, $metodo, $lat, $lng, $saldo) {
+            $cambios = ['estado_pago' => 'pagado', 'fecha_entrega' => now()];
 
-            Pago::create([
-                'pedido_id' => $pedido->id,
-                'registrado_por' => $usuario->id,
-                'metodo' => $metodo,
-                'monto' => $monto,
-                'estado' => 'completado',
-                'notas' => 'Cobrado al entregar',
-                'fecha_pago' => now(),
-            ]);
+            if ($saldo > 0) {
+                Pago::create([
+                    'pedido_id' => $pedido->id,
+                    'registrado_por' => $usuario->id,
+                    'metodo' => $metodo,
+                    'monto' => $saldo,
+                    'estado' => 'completado',
+                    'notas' => 'Cobrado al entregar',
+                    'fecha_pago' => now(),
+                ]);
+                $cambios['tipo_pago'] = $metodo;
+                $nota = 'Cobrado '.Moneda::cop($saldo).' en '.($metodo === 'efectivo' ? 'efectivo' : 'transferencia');
+            } else {
+                $nota = 'Entregado · el pago ya estaba confirmado';
+            }
 
             $entrega->update(array_filter([
                 'estado' => 'entregado',
@@ -290,12 +299,7 @@ class PasosPedidoService
                 $entrega->repartidor->increment('total_entregas');
             }
 
-            return $this->cambiar($pedido, 'entregado', $usuario,
-                'Cobrado '.Moneda::cop($monto).' en '.($metodo === 'efectivo' ? 'efectivo' : 'transferencia'), [
-                    'estado_pago' => 'pagado',
-                    'tipo_pago' => $metodo,
-                    'fecha_entrega' => now(),
-                ]);
+            return $this->cambiar($pedido, 'entregado', $usuario, $nota, $cambios);
         });
     }
 

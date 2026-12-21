@@ -155,6 +155,18 @@
             </div>
         @endif
 
+        @if($pedido->pagado > 0 && $pasoActual !== 'cancelado')
+            <div class="mt-2 small">
+                Pagado @cop($pedido->pagado)
+                @if($pedido->saldo > 0) · falta @cop($pedido->saldo) @else · <span class="text-success">pago completo</span> @endif
+            </div>
+        @endif
+        @if($pedido->pagado_de_mas > 0)
+            <div class="alert alert-warning py-2 small mt-2 mb-0" id="pagado-de-mas">
+                El cliente pagó @cop($pedido->pagado_de_mas) de más (el peso real bajó el total): devuélveselo.
+            </div>
+        @endif
+
         <hr>
         <div class="small fw-semibold mb-2">Línea de tiempo</div>
         <ul class="list-unstyled small mb-0" id="linea-de-tiempo">

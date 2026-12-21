@@ -80,6 +80,24 @@ class Pedido extends Model
         return $this->total_final ?? $this->total;
     }
 
+    /** Spec 004 (prueba de sebastian, 2026-12-21): lo que ya pagó el cliente (pagos completados). */
+    public function getPagadoAttribute(): int
+    {
+        return (int) $this->pagos()->where('estado', 'completado')->sum('monto');
+    }
+
+    /** Lo que falta por cobrar: nunca se cobra dos veces. */
+    public function getSaldoAttribute(): int
+    {
+        return max(0, $this->total_a_cobrar - $this->pagado);
+    }
+
+    /** Si pagó el estimado y el peso real bajó el total, esto es lo que hay que devolverle. */
+    public function getPagadoDeMasAttribute(): int
+    {
+        return max(0, $this->pagado - $this->total_a_cobrar);
+    }
+
     public function getEstadoBadgeAttribute(): string
     {
         return match ($this->estado) {

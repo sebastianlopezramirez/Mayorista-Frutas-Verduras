@@ -56,8 +56,8 @@
         </li>
         @endforeach
         <li class="list-group-item d-flex justify-content-between fw-bold bg-light">
-            <span>TOTAL A COBRAR</span>
-            <span class="text-success fs-5" id="total-a-cobrar">@cop($entrega->pedido->total_a_cobrar)</span>
+            <span>{{ $entrega->pedido->saldo > 0 ? 'TOTAL A COBRAR' : 'YA PAGADO' }}</span>
+            <span class="text-success fs-5" id="total-a-cobrar">@cop($entrega->pedido->saldo > 0 ? $entrega->pedido->saldo : $entrega->pedido->total_a_cobrar)</span>
         </li>
     </ul>
     <div class="card-footer">
@@ -78,7 +78,17 @@
                 <div class="alert alert-danger py-2 small">{{ $errors->first() }}</div>
             @endif
             @if($entrega->estado === 'en_camino')
-                {{-- Spec 004 · RF-13: cobrar el total final --}}
+                {{-- Spec 004 · RF-13: cobrar solo lo que falta; si ya está pagado, no se cobra otra vez --}}
+                @if($entrega->pedido->saldo === 0)
+                <div class="alert alert-success py-2" id="pago-confirmado">
+                    <i class="bi bi-check-circle me-1"></i>Pago ya confirmado por el coordinador. No cobres nada.
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" name="estado" value="entregado" class="btn btn-success btn-lg" onclick="return capturarUbicacion()">
+                        <i class="bi bi-check-circle me-1"></i>Entregado (ya pagado)
+                    </button>
+                </div>
+                @else
                 <div class="mb-2 small fw-semibold">¿Cómo te pagó?</div>
                 <div class="d-flex gap-3 mb-3">
                     @foreach(['efectivo' => 'Efectivo', 'transferencia' => 'Transferencia'] as $valor => $texto)
@@ -90,9 +100,10 @@
                 </div>
                 <div class="d-grid gap-2">
                     <button type="submit" name="estado" value="entregado" class="btn btn-success btn-lg" onclick="return capturarUbicacion()">
-                        <i class="bi bi-check-circle me-1"></i>Entregado y cobrado @cop($entrega->pedido->total_a_cobrar)
+                        <i class="bi bi-check-circle me-1"></i>Entregado y cobrado @cop($entrega->pedido->saldo)
                     </button>
                 </div>
+                @endif
 
                 <div class="mt-3">
                     <label class="form-label small fw-semibold">Si no se pudo entregar, cuenta por qué</label>

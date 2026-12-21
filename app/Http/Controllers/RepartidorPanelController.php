@@ -55,19 +55,22 @@ class RepartidorPanelController extends Controller
 
         $datos = $request->validate([
             'estado' => 'required|in:entregado,fallido',
-            'metodo' => 'required_if:estado,entregado|nullable|in:efectivo,transferencia',
+            'metodo' => 'nullable|in:efectivo,transferencia',
             'observaciones' => 'required_if:estado,fallido|nullable|string|max:255',
             'lat' => 'nullable|numeric',
             'lng' => 'nullable|numeric',
         ], [
-            'metodo.required_if' => '¿Cómo te pagó: efectivo o transferencia?',
             'observaciones.required_if' => 'Cuenta por qué no se pudo entregar.',
         ]);
 
         $entrega->load('pedido', 'repartidor');
 
         if ($datos['estado'] === 'entregado') {
-            $pasos->entregarYCobrar($entrega, $request->user(), $datos['metodo'],
+            // Si falta por cobrar, hay que decir cómo pagó; si ya estaba pagado, no se pide.
+            if ($entrega->pedido->saldo > 0 && empty($datos['metodo'])) {
+                return back()->withErrors(['metodo' => '¿Cómo te pagó: efectivo o transferencia?']);
+            }
+            $pasos->entregarYCobrar($entrega, $request->user(), $datos['metodo'] ?? null,
                 isset($datos['lat']) ? (float) $datos['lat'] : null, isset($datos['lng']) ? (float) $datos['lng'] : null);
 
             return redirect()->route('repartidor.index')->with('success', 'Entregado y cobrado.');
