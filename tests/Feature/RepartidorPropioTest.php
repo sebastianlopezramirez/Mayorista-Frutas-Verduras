@@ -64,9 +64,11 @@ class RepartidorPropioTest extends TestCase
             'items' => [['producto_id' => Producto::first()->id, 'cantidad' => 2]],
         ])->assertSessionHasNoErrors();
 
+        // Spec 004: confirmar y despachar (peso real + repartidor).
         $pedido = Pedido::sole();
-        $this->actingAs($this->admin)->post(route('entregas.asignar'), [
-            'pedido_id' => $pedido->id,
+        $this->actingAs($this->admin)->post(route('pedidos.confirmar', $pedido))->assertSessionHasNoErrors();
+        $this->actingAs($this->admin)->post(route('pedidos.despachar', $pedido), [
+            'reales' => [$pedido->items()->first()->id => '2'],
             'repartidor_id' => $repartidor->id,
         ])->assertSessionHasNoErrors();
 
@@ -132,8 +134,9 @@ class RepartidorPropioTest extends TestCase
             ->assertSee($pedido->numero);
 
         $entrega = Entrega::sole();
-        $this->actingAs($this->admin)->post(route('repartidor.actualizar', $entrega), ['estado' => 'entregado'])
+        $this->actingAs($this->admin)->post(route('repartidor.actualizar', $entrega), ['estado' => 'entregado', 'metodo' => 'efectivo'])
             ->assertSessionHasNoErrors();
+        $this->assertSame('pagado', $pedido->fresh()->estado_pago);
 
         $this->assertSame('entregado', $pedido->fresh()->estado);
         $this->assertSame('entregado', $entrega->fresh()->estado);

@@ -53,8 +53,8 @@
                     <div class="text-muted small mt-1"><i class="bi bi-geo-alt"></i> {{ $e->pedido->direccion_entrega }}</div>
                 </div>
                 <div class="text-end">
-                    <div class="fw-bold text-success">@cop($e->pedido->total)</div>
-                    <small class="text-muted d-block">{{ ucfirst($e->pedido->tipo_pago) }}</small>
+                    <div class="fw-bold text-success">@cop($e->pedido->total_a_cobrar)</div>
+                    <small class="text-muted d-block">{{ \App\Models\Pago::METODOS[$e->pedido->tipo_pago] ?? ucfirst($e->pedido->tipo_pago) }}</small>
                     <a href="{{ route('repartidor.entrega', $e) }}" class="btn btn-sm btn-primary mt-2"><i class="bi bi-box-arrow-in-right me-1"></i>Ver entrega</a>
                 </div>
             </div>

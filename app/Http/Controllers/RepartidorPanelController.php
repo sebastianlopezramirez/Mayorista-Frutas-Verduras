@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Entrega;
 use App\Models\Repartidor;
+use App\Services\PasosPedidoService;
 use Illuminate\Http\Request;
 
 class RepartidorPanelController extends Controller
@@ -44,42 +45,37 @@ class RepartidorPanelController extends Controller
         return view('repartidor_panel.detalle', compact('entrega', 'rep'));
     }
 
-    public function actualizarEstado(Request $request, Entrega $entrega)
+    /**
+     * Spec 004 · RF-13 y RF-14: "Entregado y cobrado" o "No se pudo entregar" (solo sus entregas).
+     */
+    public function actualizarEstado(Request $request, Entrega $entrega, PasosPedidoService $pasos)
     {
         $rep = $this->repartidorActual();
         abort_unless($entrega->repartidor_id === $rep->id, 403);
 
-        $request->validate([
-            'estado' => 'required|in:recogido,en_camino,entregado,fallido',
-            'lat'    => 'nullable|numeric',
-            'lng'    => 'nullable|numeric',
-            'observaciones' => 'nullable|string|max:300',
+        $datos = $request->validate([
+            'estado' => 'required|in:entregado,fallido',
+            'metodo' => 'required_if:estado,entregado|nullable|in:efectivo,transferencia',
+            'observaciones' => 'required_if:estado,fallido|nullable|string|max:255',
+            'lat' => 'nullable|numeric',
+            'lng' => 'nullable|numeric',
+        ], [
+            'metodo.required_if' => '¿Cómo te pagó: efectivo o transferencia?',
+            'observaciones.required_if' => 'Cuenta por qué no se pudo entregar.',
         ]);
 
-        $datos = ['estado' => $request->estado];
-        if ($request->observaciones) $datos['observaciones'] = $request->observaciones;
-        if ($request->estado === 'recogido' && !$entrega->fecha_recogida) $datos['fecha_recogida'] = now();
-        if ($request->estado === 'entregado') {
-            $datos['fecha_entrega_real'] = now();
-            if ($request->lat && $request->lng) {
-                $datos['lat_entrega'] = $request->lat;
-                $datos['lng_entrega'] = $request->lng;
-            }
-        }
-        $entrega->update($datos);
+        $entrega->load('pedido', 'repartidor');
 
-        // Reflejar en pedido
-        if ($entrega->pedido) {
-            if ($request->estado === 'en_camino') {
-                $entrega->pedido->update(['estado' => 'en_camino']);
-            } elseif ($request->estado === 'entregado') {
-                $entrega->pedido->update(['estado' => 'entregado', 'fecha_entrega' => now()]);
-                $rep->update(['estado' => 'disponible']);
-            }
-            try { app(\App\Services\NotificacionService::class)->cambioEstadoPedido($entrega->pedido); } catch (\Throwable $e) {}
+        if ($datos['estado'] === 'entregado') {
+            $pasos->entregarYCobrar($entrega, $request->user(), $datos['metodo'],
+                isset($datos['lat']) ? (float) $datos['lat'] : null, isset($datos['lng']) ? (float) $datos['lng'] : null);
+
+            return redirect()->route('repartidor.index')->with('success', 'Entregado y cobrado.');
         }
 
-        return back()->with('success', 'Estado actualizado.');
+        $pasos->noEntregado($entrega, $request->user(), $datos['observaciones']);
+
+        return redirect()->route('repartidor.index')->with('success', 'Listo, el coordinador ya lo ve en el tablero.');
     }
 
     public function ubicacion(Request $request)

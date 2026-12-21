@@ -3,16 +3,16 @@ tipo: spec
 spec: "004"
 nombre: Pasos del pedido
 objetivo: "Que el coordinador lleve cada pedido de Pendiente a Entregado en pasos claros: confirmar, responder 'Olvidé', anotar el peso real, despachar y cobrar el valor exacto"
-fase: 1
-fase_nombre: Spec
-estado: borrador
+fase: 5
+fase_nombre: Implementar
+estado: aprobada
 etapa: 1
 entrega: 
 rf: 18
 actualizado: 2026-12-21
 ---
 # Spec 004 — Pasos del pedido
-> TL;DR: camino corto **Pendiente → Confirmado → En camino → Entregado** (más Cancelado). El coordinador confirma (puede cambiar fecha y franja), responde "Olvidé" con Aceptar, Proponer otra fecha o Rechazar, anota el peso real antes de despachar (el total baja solo, nunca sube) y el repartidor marca Entregado y Cobrado. Cada paso deja la hora registrada y ofrece un WhatsApp ya escrito. Tablero por días + lista con filtros · RF-1..RF-18 · Estado: borrador
+> TL;DR: camino corto **Pendiente → Confirmado → En camino → Entregado** (más Cancelado). El coordinador confirma (puede cambiar fecha y franja), responde "Olvidé" con Aceptar, Proponer otra fecha o Rechazar, anota el peso real antes de despachar (el total baja solo, nunca sube) y el repartidor marca Entregado y Cobrado. Cada paso deja la hora registrada y ofrece un WhatsApp ya escrito. Tablero por días + lista con filtros · RF-1..RF-18 · Estado: aprobada (2026-12-21)
 
 ## Contexto y objetivo
 Spec 002 dejó los pedidos del celular en **Pendiente**, y en la prueba de la spec 001 (2026-12-19) sebastian dijo que el flujo "se siente raro al empezar" y pidió los pasos organizados y claros. El pago en efectivo quedaba "Pendiente" después de entregar. La constitución manda: el coordinador es el centro de la comunicación y nunca se cobra más de lo pedido (cero tolerancia).
@@ -91,10 +91,10 @@ Spec 002 dejó los pedidos del celular en **Pendiente**, y en la prueba de la sp
 - P1 · Estados (sebastian, 2026-12-21): **b**, camino corto Pendiente → Confirmado → En camino → Entregado.
 - P2 · Confirmar (sebastian, 2026-12-21): **b**, botón Confirmar + WhatsApp listo, y el coordinador puede cambiar fecha o franja antes.
 - P3 · Olvidé (sebastian, 2026-12-21): **a**, Aceptar, Proponer otra fecha o Rechazar con motivo, cada uno con WhatsApp listo.
-- P4 · Peso real (sebastian, 2026-12-21): **a**, lo anota el coordinador y el total se ajusta solo. Como P1 quitó "Listo", se anota **al despachar** (Confirmado → En camino) [confirmar].
+- P4 · Peso real (sebastian, 2026-12-21): **a**, lo anota el coordinador y el total se ajusta solo. Como P1 quitó "Listo", se anota **al despachar** (Confirmado → En camino): confirmado por sebastian al aprobar (2026-12-21).
 - P5 · Cobro (sebastian, 2026-12-21): **a**, el repartidor marca Entregado y Cobrado con el medio y el valor final.
 - P6 · Pantalla (sebastian, 2026-12-21): **ambas**, tablero por días y lista con filtros.
 
 ## Dudas abiertas
-- Confirmar que el peso real se anota al despachar (P1 b + P4 a).
+- ~~Peso real al despachar~~: aprobado por sebastian (2026-12-21).
 - ¿El operador (otro coordinador) puede hacer todo lo del coordinador? Propuesta: sí (RF-18).

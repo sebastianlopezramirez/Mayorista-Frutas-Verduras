@@ -86,9 +86,8 @@
                                 @csrf
                                 <div class="d-flex gap-1">
                                     <select name="estado" class="form-select form-select-sm" style="width:120px">
-                                        @foreach(['recogido','en_camino','entregado','fallido'] as $e)
-                                        <option value="{{ $e }}" {{ $entrega->estado === $e ? 'selected' : '' }}>{{ ucfirst($e) }}</option>
-                                        @endforeach
+                                        <option value="entregado">Entregado y cobrado</option>
+                                        <option value="fallido">No se pudo entregar</option>
                                     </select>
                                     <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check"></i></button>
                                 </div>

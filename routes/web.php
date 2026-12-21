@@ -10,12 +10,14 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntregaController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\PagoController;
+use App\Http\Controllers\PasosPedidoController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RepartidorController;
 use App\Http\Controllers\RepartidorPanelController;
 use App\Http\Controllers\ReporteController;
+use App\Http\Controllers\TableroController;
 use App\Http\Controllers\Tienda\PedirController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\ZonaController;
@@ -75,10 +77,20 @@ Route::middleware(['auth'])->group(function () {
 
     // Pedidos
     Route::middleware('can:ver pedidos')->group(function () {
+        Route::get('/tablero', TableroController::class)->name('tablero');
         Route::resource('pedidos', PedidoController::class);
         Route::post('/pedidos/{pedido}/estado', [PedidoController::class, 'cambiarEstado'])
             ->name('pedidos.cambiar-estado')
             ->middleware('can:editar pedidos');
+
+        // Spec 004 · pasos del pedido (coordinador)
+        Route::middleware('can:editar pedidos')->controller(PasosPedidoController::class)->group(function () {
+            Route::post('/pedidos/{pedido}/confirmar', 'confirmar')->name('pedidos.confirmar');
+            Route::post('/pedidos/{pedido}/aceptar-olvide', 'aceptarOlvide')->name('pedidos.aceptar-olvide');
+            Route::post('/pedidos/{pedido}/proponer-fecha', 'proponerFecha')->name('pedidos.proponer-fecha');
+            Route::post('/pedidos/{pedido}/rechazar', 'rechazar')->name('pedidos.rechazar');
+            Route::post('/pedidos/{pedido}/despachar', 'despachar')->name('pedidos.despachar');
+        });
 
         // Comprobantes PDF
         Route::get('/pedidos/{pedido}/ticket', [ComprobanteController::class, 'ticket'])

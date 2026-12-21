@@ -8,7 +8,9 @@ use App\Models\Pedido;
 use App\Models\PedidoItem;
 use App\Models\Producto;
 use App\Models\Repartidor;
+use App\Services\CalendarioService;
 use App\Services\NotificacionService;
+use App\Services\PasosPedidoService;
 use App\Services\PrecioService;
 use App\Services\StockService;
 use Illuminate\Http\Request;
@@ -29,10 +31,23 @@ class PedidoController extends Controller
             });
         }
         if ($request->filled('estado')) {
-            $query->where('estado', $request->estado);
+            // Spec 004: "Confirmado" incluye los viejos "En preparación" y "Listo".
+            $request->estado === 'confirmado'
+                ? $query->whereIn('estado', ['confirmado', 'preparando', 'listo'])
+                : $query->where('estado', $request->estado);
         }
         if ($request->filled('fecha')) {
             $query->whereDate('created_at', $request->fecha);
+        }
+        // Spec 004 · RF-17: fecha de entrega, franja y "Fuera de plazo".
+        if ($request->filled('entrega')) {
+            $query->whereDate('fecha_programada', $request->entrega);
+        }
+        if ($request->filled('franja')) {
+            $query->where('franja', $request->franja);
+        }
+        if ($request->boolean('fuera_de_plazo')) {
+            $query->where('fuera_de_plazo', true);
         }
         if ($request->filled('repartidor_id')) {
             $query->where('repartidor_id', $request->repartidor_id);
@@ -40,8 +55,9 @@ class PedidoController extends Controller
 
         $pedidos = $query->latest()->paginate(20)->withQueryString();
         $repartidores = Repartidor::activos()->get();
+        $franjas = CalendarioService::desdeConfiguracion()->franjas();
 
-        return view('pedidos.index', compact('pedidos', 'repartidores'));
+        return view('pedidos.index', compact('pedidos', 'repartidores', 'franjas'));
     }
 
     public function create()
@@ -149,48 +165,34 @@ class PedidoController extends Controller
 
     public function update(Request $request, Pedido $pedido)
     {
-        $request->validate([
-            'estado' => 'required|in:pendiente,confirmado,preparando,listo,en_camino,entregado,cancelado,devuelto',
-            'notas' => 'nullable|string',
-            'motivo_cancelacion' => 'nullable|string',
-        ]);
+        // Spec 004 · RF-1: aquí solo se editan las notas; los pasos tienen sus propios botones.
+        $request->validate(['notas' => 'nullable|string']);
 
-        $pedido->update($request->only(['estado', 'notas', 'motivo_cancelacion', 'repartidor_id', 'fecha_programada']));
-
-        if ($request->estado === 'entregado' && ! $pedido->fecha_entrega) {
-            $pedido->update(['fecha_entrega' => now()]);
-        }
+        $pedido->update($request->only(['notas']));
 
         return back()->with('success', 'Pedido actualizado correctamente.');
     }
 
-    public function cambiarEstado(Request $request, Pedido $pedido)
+    /**
+     * Spec 004 · RF-1: este atajo solo sirve para Cancelar (desde Pendiente o Confirmado).
+     * Confirmar, despachar y entregar tienen sus propios pasos (PasosPedidoService).
+     */
+    public function cambiarEstado(Request $request, Pedido $pedido, PasosPedidoService $pasos)
     {
-        $request->validate(['estado' => 'required|in:pendiente,confirmado,preparando,listo,en_camino,entregado,cancelado,devuelto']);
-        $estadoAnterior = $pedido->estado;
-        $pedido->update(['estado' => $request->estado]);
+        $request->validate([
+            'estado' => 'required|in:cancelado',
+            'motivo' => 'nullable|string|max:255',
+        ], [
+            'estado.in' => 'Desde aquí solo se puede cancelar. Usa los botones de cada paso.',
+        ]);
 
-        // Descontar stock al confirmar (solo una vez)
-        if ($request->estado === 'confirmado' && $estadoAnterior === 'pendiente') {
-            $pedido->load('items.producto');
-            StockService::descontarPedido($pedido);
+        $pasos->cancelar($pedido, $request->user(), $request->motivo);
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'estado' => $pedido->estado_texto]);
         }
 
-        if ($request->estado === 'entregado') {
-            $pedido->update(['fecha_entrega' => now()]);
-            $pedido->entregas()->where('estado', 'en_camino')->update(['estado' => 'entregado', 'fecha_entrega_real' => now()]);
-            if ($pedido->repartidor) {
-                $pedido->repartidor->update(['estado' => 'disponible']);
-            }
-        }
-
-        // Notificar al cliente del cambio de estado
-        try {
-            app(NotificacionService::class)->cambioEstadoPedido($pedido);
-        } catch (\Throwable $e) {
-        }
-
-        return response()->json(['success' => true, 'estado' => $pedido->estado_texto]);
+        return back()->with('success', 'Pedido cancelado.');
     }
 
     public function notificarWhatsapp(Pedido $pedido)

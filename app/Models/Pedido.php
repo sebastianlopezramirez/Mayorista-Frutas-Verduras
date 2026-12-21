@@ -11,10 +11,10 @@ class Pedido extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'numero', 'cliente_id', 'user_id', 'origen', 'fuera_de_plazo', 'repartidor_id',
+        'numero', 'cliente_id', 'user_id', 'origen', 'fuera_de_plazo', 'fecha_propuesta', 'repartidor_id',
         'direccion_entrega', 'referencia_entrega', 'distrito_entrega',
         'estado', 'tipo_pago', 'estado_pago',
-        'subtotal', 'costo_delivery', 'descuento', 'total',
+        'subtotal', 'costo_delivery', 'descuento', 'total', 'total_final',
         'notas', 'motivo_cancelacion', 'fecha_programada', 'franja', 'quien_recibe', 'donde_dejar', 'fecha_entrega',
     ];
 
@@ -23,7 +23,9 @@ class Pedido extends Model
         'costo_delivery' => 'integer',
         'descuento' => 'integer',
         'total' => 'integer',
+        'total_final' => 'integer',
         'fuera_de_plazo' => 'boolean',
+        'fecha_propuesta' => 'boolean',
         'fecha_programada' => 'datetime',
         'fecha_entrega' => 'datetime',
     ];
@@ -64,6 +66,18 @@ class Pedido extends Model
     public function pagos()
     {
         return $this->hasMany(Pago::class);
+    }
+
+    /** Spec 004 · RF-2: línea de tiempo, del más viejo al más nuevo. */
+    public function pasos()
+    {
+        return $this->hasMany(PedidoPaso::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    /** Spec 004 · RF-13: lo que se cobra (el total final si ya se anotó el peso real). */
+    public function getTotalACobrarAttribute(): int
+    {
+        return $this->total_final ?? $this->total;
     }
 
     public function getEstadoBadgeAttribute(): string

@@ -45,47 +45,65 @@
         @foreach($entrega->pedido->items as $i)
         <li class="list-group-item d-flex justify-content-between">
             <div><strong>{{ $i->cantidad_texto }}</strong> {{ $i->nombre_producto }}
+                @if($i->forma === 'unidad' && $i->cantidad_real !== null && $i->cantidad_real < $i->cantidad)
+                    <br><small class="text-danger">Llevas {{ $i->cantidad_real }} und</small>
+                @elseif($i->forma !== 'unidad' && $i->gramos_real !== null && $i->gramos_real < $i->gramos)
+                    <br><small class="text-danger">Llevas {{ \App\Services\MensajesPedido::libras($i->gramos_real) }}</small>
+                @endif
                 @if($i->notas)<br><small class="text-muted">{{ $i->notas }}</small>@endif
             </div>
-            <span>@cop($i->subtotal)</span>
+            <span>@cop($i->subtotal_real ?? $i->subtotal)</span>
         </li>
         @endforeach
         <li class="list-group-item d-flex justify-content-between fw-bold bg-light">
             <span>TOTAL A COBRAR</span>
-            <span class="text-success fs-5">@cop($entrega->pedido->total)</span>
+            <span class="text-success fs-5" id="total-a-cobrar">@cop($entrega->pedido->total_a_cobrar)</span>
         </li>
     </ul>
     <div class="card-footer">
-        <strong>Pago:</strong> {{ ucfirst($entrega->pedido->tipo_pago) }} —
+        <strong>El cliente eligió pagar:</strong> {{ \App\Models\Pago::METODOS[$entrega->pedido->tipo_pago] ?? ucfirst($entrega->pedido->tipo_pago) }} —
         Estado: <span class="badge bg-{{ $entrega->pedido->estado_pago === 'pagado' ? 'success' : 'warning' }}">{{ ucfirst($entrega->pedido->estado_pago) }}</span>
     </div>
 </div>
 
 <div class="card">
-    <div class="card-header"><i class="bi bi-arrow-repeat me-2"></i>Actualizar estado</div>
+    <div class="card-header"><i class="bi bi-arrow-repeat me-2"></i>Entregar y cobrar</div>
     <div class="card-body">
         <form method="POST" action="{{ route('repartidor.actualizar', $entrega) }}" id="formEstado">
             @csrf
             <input type="hidden" name="lat" id="latInput">
             <input type="hidden" name="lng" id="lngInput">
 
-            <div class="d-grid gap-2">
-                @if($entrega->estado === 'asignado')
-                <button type="submit" name="estado" value="recogido" class="btn btn-info btn-lg"><i class="bi bi-bag-check me-1"></i>Pedido recogido del local</button>
-                @endif
-                @if(in_array($entrega->estado, ['asignado','recogido']))
-                <button type="submit" name="estado" value="en_camino" class="btn btn-primary btn-lg"><i class="bi bi-bicycle me-1"></i>Salí en camino</button>
-                @endif
-                @if(in_array($entrega->estado, ['asignado','recogido','en_camino']))
-                <button type="submit" name="estado" value="entregado" class="btn btn-success btn-lg" onclick="return capturarUbicacion()"><i class="bi bi-check-circle me-1"></i>Entregado al cliente</button>
-                <button type="submit" name="estado" value="fallido" class="btn btn-outline-danger" onclick="return confirm('¿Reportar entrega fallida?')"><i class="bi bi-x-circle me-1"></i>No se pudo entregar</button>
-                @endif
-            </div>
+            @if($errors->any())
+                <div class="alert alert-danger py-2 small">{{ $errors->first() }}</div>
+            @endif
+            @if($entrega->estado === 'en_camino')
+                {{-- Spec 004 · RF-13: cobrar el total final --}}
+                <div class="mb-2 small fw-semibold">¿Cómo te pagó?</div>
+                <div class="d-flex gap-3 mb-3">
+                    @foreach(['efectivo' => 'Efectivo', 'transferencia' => 'Transferencia'] as $valor => $texto)
+                        <label class="form-check">
+                            <input class="form-check-input" type="radio" name="metodo" value="{{ $valor }}" @checked(old('metodo', $entrega->pedido->tipo_pago) === $valor)>
+                            <span class="form-check-label">{{ $texto }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" name="estado" value="entregado" class="btn btn-success btn-lg" onclick="return capturarUbicacion()">
+                        <i class="bi bi-check-circle me-1"></i>Entregado y cobrado @cop($entrega->pedido->total_a_cobrar)
+                    </button>
+                </div>
 
-            <div class="mt-3">
-                <label class="form-label small fw-semibold">Observaciones (opcional)</label>
-                <textarea name="observaciones" class="form-control" rows="2" placeholder="Comentarios para registro interno"></textarea>
-            </div>
+                <div class="mt-3">
+                    <label class="form-label small fw-semibold">Si no se pudo entregar, cuenta por qué</label>
+                    <textarea name="observaciones" class="form-control" rows="2" placeholder="Ej.: nadie abrió, dirección equivocada"></textarea>
+                    <button type="submit" name="estado" value="fallido" class="btn btn-outline-danger w-100 mt-2" onclick="return confirm('¿Reportar que no se pudo entregar?')">
+                        <i class="bi bi-x-circle me-1"></i>No se pudo entregar
+                    </button>
+                </div>
+            @else
+                <div class="text-muted small">Esta entrega ya terminó.</div>
+            @endif
         </form>
     </div>
 </div>

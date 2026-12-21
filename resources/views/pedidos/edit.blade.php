@@ -27,36 +27,12 @@
                             <label class="form-label fw-semibold">Cliente</label>
                             <input type="text" class="form-control" value="{{ $pedido->cliente->nombre }}" disabled>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Estado del pedido *</label>
-                            <select name="estado" class="form-select" required>
-                                @foreach(['pendiente'=>'Pendiente','confirmado'=>'Confirmado','preparando'=>'Preparando','listo'=>'Listo','en_camino'=>'En camino','entregado'=>'Entregado','cancelado'=>'Cancelado','devuelto'=>'Devuelto'] as $val=>$lab)
-                                <option value="{{ $val }}" {{ old('estado', $pedido->estado) === $val ? 'selected' : '' }}>{{ $lab }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Repartidor</label>
-                            <select name="repartidor_id" class="form-select">
-                                <option value="">— Sin asignar —</option>
-                                @foreach($repartidores as $rep)
-                                <option value="{{ $rep->id }}" {{ old('repartidor_id', $pedido->repartidor_id) == $rep->id ? 'selected' : '' }}>
-                                    {{ $rep->nombre }} ({{ ucfirst($rep->estado) }})
-                                </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Fecha programada</label>
-                            <input type="datetime-local" name="fecha_programada" value="{{ old('fecha_programada', optional($pedido->fecha_programada)->format('Y-m-d\TH:i')) }}" class="form-control">
+                        <div class="col-12 text-muted small">
+                            El paso, la fecha, la franja y el repartidor se cambian con los botones de "Pasos del pedido".
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold">Notas / observaciones</label>
                             <textarea name="notas" rows="3" class="form-control">{{ old('notas', $pedido->notas) }}</textarea>
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Motivo de cancelación (si aplica)</label>
-                            <textarea name="motivo_cancelacion" rows="2" class="form-control">{{ old('motivo_cancelacion', $pedido->motivo_cancelacion) }}</textarea>
                         </div>
                     </div>
                 </div>

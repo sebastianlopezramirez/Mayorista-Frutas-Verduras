@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Entrega;
 use App\Models\Pedido;
 use App\Models\Repartidor;
+use App\Services\PasosPedidoService;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -30,63 +31,38 @@ class EntregaController extends Controller
         return view('entregas.index', compact('entregas', 'repartidores'));
     }
 
+    /**
+     * Spec 004 · RF-11: el repartidor se asigna al despachar el pedido (con el peso real).
+     */
     public function asignar(Request $request)
     {
-        $request->validate([
-            'pedido_id'               => 'required|exists:pedidos,id',
-            'repartidor_id'           => 'required|exists:repartidores,id',
-            'fecha_entrega_estimada'  => 'nullable|date',
-            'observaciones'           => 'nullable|string',
-        ]);
+        $request->validate(['pedido_id' => 'required|exists:pedidos,id']);
 
-        $pedido      = Pedido::findOrFail($request->pedido_id);
-        $repartidor  = Repartidor::findOrFail($request->repartidor_id);
-
-        $entrega = Entrega::create([
-            'pedido_id'              => $pedido->id,
-            'repartidor_id'          => $repartidor->id,
-            'asignado_por'           => auth()->id(),
-            'estado'                 => 'asignado',
-            'fecha_asignacion'       => now(),
-            'fecha_entrega_estimada' => $request->fecha_entrega_estimada ?? Carbon::now()->addMinutes(45),
-            'observaciones'          => $request->observaciones,
-        ]);
-
-        // Actualizar pedido y repartidor
-        $pedido->update(['repartidor_id' => $repartidor->id, 'estado' => 'en_camino']);
-        $repartidor->update(['estado' => 'ocupado']);
-
-        return back()->with('success', "Pedido asignado a {$repartidor->nombre_completo}.");
+        return redirect()->route('pedidos.show', $request->pedido_id)
+            ->with('error', 'El repartidor se asigna en "Despachar", después de anotar el peso real.');
     }
 
-    public function actualizarEstado(Request $request, Entrega $entrega)
+    /**
+     * Spec 004: el coordinador también puede cerrar una entrega en camino,
+     * pero por los mismos pasos (cobro por el total final o "No se pudo entregar").
+     */
+    public function actualizarEstado(Request $request, Entrega $entrega, PasosPedidoService $pasos)
     {
-        $request->validate([
-            'estado'       => 'required|in:asignado,recogido,en_camino,entregado,fallido,devuelto',
-            'observaciones'=> 'nullable|string',
+        $datos = $request->validate([
+            'estado' => 'required|in:entregado,fallido',
+            'metodo' => 'nullable|in:efectivo,transferencia',
+            'observaciones' => 'nullable|string|max:255',
         ]);
 
-        $datos = ['estado' => $request->estado, 'observaciones' => $request->observaciones];
+        $entrega->load('pedido', 'repartidor');
 
-        if ($request->estado === 'recogido') {
-            $datos['fecha_recogida'] = now();
-        } elseif ($request->estado === 'entregado') {
-            $datos['fecha_entrega_real'] = now();
-            $minutos = $entrega->fecha_asignacion
-                ? $entrega->fecha_asignacion->diffInMinutes(now())
-                : null;
-            $datos['tiempo_minutos'] = $minutos;
-
-            // Actualizar pedido y repartidor
-            $entrega->pedido->update(['estado' => 'entregado', 'fecha_entrega' => now()]);
-            $entrega->repartidor->update(['estado' => 'disponible']);
-            $entrega->repartidor->increment('total_entregas');
-        } elseif (in_array($request->estado, ['fallido', 'devuelto'])) {
-            $entrega->repartidor->update(['estado' => 'disponible']);
+        if ($datos['estado'] === 'entregado') {
+            $metodo = $datos['metodo'] ?? (in_array($entrega->pedido->tipo_pago, ['efectivo', 'transferencia'], true) ? $entrega->pedido->tipo_pago : 'efectivo');
+            $pasos->entregarYCobrar($entrega, $request->user(), $metodo);
+        } else {
+            $pasos->noEntregado($entrega, $request->user(), $datos['observaciones'] ?: 'Reportado por el coordinador');
         }
 
-        $entrega->update($datos);
-
-        return back()->with('success', 'Estado de entrega actualizado.');
+        return back()->with('success', 'Entrega actualizada.');
     }
 }

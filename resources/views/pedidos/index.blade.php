@@ -19,11 +19,12 @@
 <!-- Filtros rápidos de estado -->
 <div class="d-flex gap-2 flex-wrap mb-3">
     <a href="{{ route('pedidos.index') }}" class="btn btn-sm {{ !request('estado') ? 'btn-dark' : 'btn-outline-dark' }}">Todos</a>
-    @foreach(['pendiente'=>['warning','Pendientes'],'confirmado'=>['info','Confirmados'],'preparando'=>['primary','Preparando'],'en_camino'=>['info','En Camino'],'entregado'=>['success','Entregados'],'cancelado'=>['danger','Cancelados']] as $est=>$conf)
+    @foreach(['pendiente'=>['warning','Pendientes'],'confirmado'=>['info','Confirmados'],'en_camino'=>['primary','En camino'],'entregado'=>['success','Entregados'],'cancelado'=>['danger','Cancelados']] as $est=>$conf)
     <a href="{{ route('pedidos.index', ['estado'=>$est]) }}" class="btn btn-sm {{ request('estado')===$est ? 'btn-'.$conf[0] : 'btn-outline-'.$conf[0] }}">
         {{ $conf[1] }}
     </a>
     @endforeach
+    <a href="{{ route('tablero') }}" class="btn btn-sm btn-outline-primary ms-auto"><i class="bi bi-kanban me-1"></i>Tablero por días</a>
 </div>
 
 <div class="card mb-3">
@@ -37,9 +38,23 @@
                 </div>
             </div>
             <div class="col-md-2">
-                <input type="date" name="fecha" value="{{ request('fecha') }}" class="form-control">
+                <label class="form-label small mb-0">Entrega</label>
+                <input type="date" name="entrega" value="{{ request('entrega') }}" class="form-control" aria-label="Fecha de entrega">
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
+                <label class="form-label small mb-0">Franja</label>
+                <select name="franja" class="form-select" aria-label="Franja">
+                    <option value="">Todas</option>
+                    @foreach($franjas as $fr)<option value="{{ $fr }}" @selected(request('franja') === $fr)>{{ $fr }}</option>@endforeach
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-check mt-4">
+                    <input class="form-check-input" type="checkbox" name="fuera_de_plazo" value="1" @checked(request()->boolean('fuera_de_plazo'))>
+                    <span class="form-check-label small">Solo "Fuera de plazo"</span>
+                </label>
+            </div>
+            <div class="col-md-2">
                 <select name="repartidor_id" class="form-select">
                     <option value="">Todos los repartidores</option>
                     @foreach($repartidores as $rep)
@@ -68,7 +83,7 @@
                         <th>Total</th>
                         <th>Pago</th>
                         <th>Estado</th>
-                        <th>Fecha</th>
+                        <th>Pedido / Entrega</th>
                         <th class="text-end pe-3">Acciones</th>
                     </tr>
                 </thead>
@@ -104,7 +119,9 @@
                         <td>
                             <span class="badge bg-{{ $pedido->estado_badge }}">{{ $pedido->estado_texto }}</span>
                         </td>
-                        <td class="small text-muted">{{ $pedido->created_at->format('d/m H:i') }}</td>
+                        <td class="small text-muted">{{ $pedido->created_at->format('d/m H:i') }}
+                            @if($pedido->fecha_programada)<div class="text-dark">Entrega {{ $pedido->fecha_programada->format('d/m') }} · {{ $pedido->franja }}</div>@endif
+                        </td>
                         <td class="text-end pe-3">
                             <a href="{{ route('pedidos.show', $pedido) }}" class="btn btn-sm btn-outline-info" title="Ver"><i class="bi bi-eye"></i></a>
                         </td>

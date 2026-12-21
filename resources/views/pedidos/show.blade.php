@@ -15,27 +15,7 @@
         <span class="badge bg-{{ $pedido->estado_badge }} ms-2 fs-6">{{ $pedido->estado_texto }}</span>
     </div>
     <div class="d-flex gap-2">
-        <!-- Cambiar estado rápido -->
-        @if(!in_array($pedido->estado, ['entregado','cancelado']))
-        @can('editar pedidos')
-        <div class="dropdown">
-            <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
-                <i class="bi bi-arrow-repeat me-1"></i>Cambiar Estado
-            </button>
-            <ul class="dropdown-menu">
-                @foreach(['confirmado'=>['info','Confirmar'],'preparando'=>['primary','En Preparación'],'listo'=>['secondary','Listo para enviar'],'en_camino'=>['info','Enviar'],'entregado'=>['success','Marcar Entregado'],'cancelado'=>['danger','Cancelar Pedido']] as $est=>$conf)
-                @if($est !== $pedido->estado)
-                <li>
-                    <button class="dropdown-item" onclick="cambiarEstado('{{ $est }}')">
-                        <span class="badge bg-{{ $conf[0] }} me-2">●</span>{{ $conf[1] }}
-                    </button>
-                </li>
-                @endif
-                @endforeach
-            </ul>
-        </div>
-        @endcan
-        @endif
+        {{-- Spec 004: los pasos se hacen con los botones del recuadro "Pasos del pedido" --}}
         <div class="dropdown">
             <button class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
                 <i class="bi bi-printer me-1"></i>Imprimir
@@ -62,6 +42,7 @@
 <div class="row g-3">
     <!-- Info del pedido -->
     <div class="col-lg-8">
+        @include('pedidos._pasos')
         <!-- Items -->
         <div class="card mb-3">
             <div class="card-header"><i class="bi bi-list-check me-2 text-primary"></i>Productos del Pedido</div>
@@ -100,44 +81,11 @@
         <!-- Repartidor / Asignar entrega -->
         <div class="card mb-3">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-bicycle me-2 text-primary"></i>Asignación de Entrega</span>
-                @if(!in_array($pedido->estado, ['entregado','cancelado']))
-                @can('asignar entregas')
-                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#formAsignar">
-                    <i class="bi bi-person-plus me-1"></i>Asignar Repartidor
-                </button>
-                @endcan
-                @endif
+                <span><i class="bi bi-bicycle me-2 text-primary"></i>Repartidor</span>
             </div>
-            <div class="collapse {{ !$pedido->repartidor ? 'show' : '' }}" id="formAsignar">
-                <div class="card-body border-top">
-                    <form method="POST" action="{{ route('entregas.asignar') }}">
-                        @csrf
-                        <input type="hidden" name="pedido_id" value="{{ $pedido->id }}">
-                        <div class="row g-2">
-                            <div class="col-md-5">
-                                <select name="repartidor_id" class="form-select" required>
-                                    <option value="">Seleccionar repartidor...</option>
-                                    @foreach($repartidores as $rep)
-                                    <option value="{{ $rep->id }}" {{ $pedido->repartidor_id === $rep->id ? 'selected' : '' }}>
-                                        {{ $rep->nombre_completo }} — {{ $rep->zona_asignada }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <input type="datetime-local" name="fecha_entrega_estimada" class="form-control"
-                                    value="{{ now()->addMinutes(45)->format('Y-m-d\TH:i') }}">
-                            </div>
-                            <div class="col-md-3">
-                                <button type="submit" class="btn btn-primary w-100">
-                                    <i class="bi bi-geo-alt me-1"></i>Asignar
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
+            @unless($pedido->repartidor)
+            <div class="card-body text-muted small">El repartidor se escoge al despachar (Pasos del pedido).</div>
+            @endunless
             @if($pedido->repartidor)
             <div class="card-body">
                 <div class="d-flex align-items-center gap-3">
@@ -172,18 +120,7 @@
                         <td class="small text-muted">{{ $entrega->fecha_entrega_real?->format('H:i') ?? '—' }}</td>
                         <td class="small">{{ $entrega->tiempo_minutos ? $entrega->tiempo_minutos . ' min' : '—' }}</td>
                         <td class="pe-3">
-                            @if(!in_array($entrega->estado, ['entregado','fallido','devuelto']))
-                            @can('actualizar entregas')
-                            <form method="POST" action="{{ route('entregas.actualizar-estado', $entrega) }}" class="d-inline">
-                                @csrf
-                                <select name="estado" class="form-select form-select-sm d-inline w-auto" onchange="this.form.submit()">
-                                    @foreach(['recogido','en_camino','entregado','fallido','devuelto'] as $e)
-                                    <option value="{{ $e }}" {{ $entrega->estado === $e ? 'selected' : '' }}>{{ ucfirst($e) }}</option>
-                                    @endforeach
-                                </select>
-                            </form>
-                            @endcan
-                            @endif
+                            <span class="text-muted small">—</span>
                         </td>
                     </tr>
                     @endforeach
@@ -272,18 +209,6 @@
 
 @push('scripts')
 <script>
-function cambiarEstado(estado) {
-    if (!confirm('¿Cambiar estado a ' + estado.replace('_',' ') + '?')) return;
-    fetch('{{ route("pedidos.cambiar-estado", $pedido) }}', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-            'Accept': 'application/json'
-        },
-        body: JSON.stringify({estado: estado})
-    }).then(r => r.json()).then(d => { if (d.success) location.reload(); });
-}
 function notificarWhatsapp() {
     fetch('{{ route("pedidos.notificar", $pedido) }}', {headers: {'Accept':'application/json'}})
     .then(r => r.json()).then(d => {

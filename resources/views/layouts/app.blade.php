@@ -177,6 +177,9 @@
 
         @can('ver pedidos')
         <div class="sidebar-section">Operaciones</div>
+        <li><a href="{{ route('tablero') }}" class="nav-link {{ request()->routeIs('tablero') ? 'active' : '' }}">
+            <i class="bi bi-kanban"></i><span>Tablero</span>
+        </a></li>
         <li><a href="{{ route('pedidos.index') }}" class="nav-link {{ request()->routeIs('pedidos.*') ? 'active' : '' }}">
             <i class="bi bi-bag-check"></i><span>Pedidos</span>
             @php $pendientes = \App\Models\Pedido::where('estado','pendiente')->count(); @endphp

@@ -12,12 +12,16 @@ class PedidoItem extends Model
     protected $fillable = [
         'pedido_id', 'producto_id', 'nombre_producto', 'forma',
         'precio_unitario', 'cantidad', 'gramos', 'subtotal', 'notas',
+        'gramos_real', 'cantidad_real', 'subtotal_real',
     ];
 
     protected $casts = [
         'precio_unitario' => 'integer',
         'gramos' => 'integer',
         'subtotal' => 'integer',
+        'gramos_real' => 'integer',
+        'cantidad_real' => 'integer',
+        'subtotal_real' => 'integer',
     ];
 
     public function pedido()
