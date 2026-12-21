@@ -10,6 +10,7 @@ use App\Models\Pedido;
 use App\Services\CalendarioService;
 use App\Services\ClienteService;
 use App\Services\NotificacionService;
+use App\Services\PasosPedidoService;
 use App\Services\PedidoClienteService;
 use App\Services\PrecioService;
 use App\Support\Mascara;
@@ -295,6 +296,7 @@ class PedirController extends Controller
 
         $request->session()->forget(['tienda.carrito', 'tienda.entrega', 'tienda.olvide']);
         $request->session()->push('tienda.pedidos', $pedido->numero);
+        MiPedidoController::recordar($cliente->id);   // Spec 005 · RF-3
 
         return redirect()->route('tienda.recibido', $pedido->numero);
     }
@@ -372,12 +374,13 @@ class PedirController extends Controller
             return back()->withErrors(['numero' => 'No encontramos un pedido con ese número y ese celular.'])->withInput();
         }
 
-        $fecha = $pedido->fecha_programada?->toDateString();
-        if (! $fecha || ! CalendarioService::desdeConfiguracion()->puedeCancelar($fecha, $pedido->estado, now())) {
+        // Spec 005: pasa por la puerta única para que quede en la línea de tiempo y avise al coordinador.
+        $pasos = app(PasosPedidoService::class);
+        if (! $pasos->puedeCancelarCliente($pedido)) {
             return back()->with('aviso', 'Para cambios escríbenos por WhatsApp.');
         }
 
-        $pedido->update(['estado' => 'cancelado', 'motivo_cancelacion' => 'Cancelado por el cliente']);
+        $pasos->clienteCancela($pedido);
 
         return back()->with('success', "Pedido {$pedido->numero} cancelado.");
     }

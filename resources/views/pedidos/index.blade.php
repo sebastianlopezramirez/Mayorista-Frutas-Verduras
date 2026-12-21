@@ -55,6 +55,12 @@
                 </label>
             </div>
             <div class="col-md-2">
+                <label class="form-check mt-4">
+                    <input class="form-check-input" type="checkbox" name="aviso" value="1" @checked(request()->boolean('aviso'))>
+                    <span class="form-check-label small">Respondió el cliente</span>
+                </label>
+            </div>
+            <div class="col-md-2">
                 <select name="repartidor_id" class="form-select">
                     <option value="">Todos los repartidores</option>
                     @foreach($repartidores as $rep)
@@ -94,6 +100,7 @@
                             <a href="{{ route('pedidos.show', $pedido) }}" class="fw-bold text-decoration-none">{{ $pedido->numero }}</a>
                             @if($pedido->origen === 'cliente')<span class="badge bg-info-subtle text-info-emphasis ms-1" title="Hecho por el cliente"><i class="bi bi-phone"></i> Celular</span>@endif
                             @if($pedido->fuera_de_plazo)<div><span class="badge bg-danger">Fuera de plazo</span></div>@endif
+                            @if($pedido->aviso_cliente)<div><span class="badge bg-info text-dark">{{ $pedido->aviso_cliente }}</span></div>@endif
                         </td>
                         <td>
                             <div class="fw-semibold">{{ $pedido->cliente?->nombre_completo ?? '—' }}</div>

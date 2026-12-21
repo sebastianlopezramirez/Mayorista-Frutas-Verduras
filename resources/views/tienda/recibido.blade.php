@@ -8,7 +8,7 @@
     <p class="mb-1">Número <strong>{{ $pedido->numero }}</strong></p>
     <p class="text-muted small">Lo revisamos y te confirmamos. Entrega: {{ $pedido->fecha_programada->format('d/m/Y') }} · {{ $pedido->franja }}</p>
     @if($pedido->fuera_de_plazo)
-    <div class="alert alert-warning small">Te confirmamos por WhatsApp si podemos entregarlo o te proponemos otra fecha.</div>
+    <div class="alert alert-warning small">Te confirmamos por WhatsApp si podemos entregarlo o te proponemos otra fecha. Respondes en "Ver mi pedido".</div>
     @endif
 </div></div>
 
@@ -25,6 +25,9 @@
         <li class="list-group-item d-flex justify-content-between fs-5"><strong>Total estimado</strong><strong>@cop($pedido->total)</strong></li>
     </ul>
 </div>
+
+{{-- Spec 005 · RF-3 --}}
+<a href="{{ route('mipedido.ver', $pedido->codigo_cliente) }}" class="btn btn-primary btn-lg w-100 mb-2"><i class="bi bi-receipt me-1"></i>Ver mi pedido</a>
 
 @if($whatsapp)
 <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="btn btn-success btn-lg w-100"><i class="bi bi-whatsapp me-1"></i>Escríbenos por WhatsApp</a>

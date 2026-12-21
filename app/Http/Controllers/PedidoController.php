@@ -12,7 +12,6 @@ use App\Services\CalendarioService;
 use App\Services\NotificacionService;
 use App\Services\PasosPedidoService;
 use App\Services\PrecioService;
-use App\Services\StockService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -48,6 +47,10 @@ class PedidoController extends Controller
         }
         if ($request->boolean('fuera_de_plazo')) {
             $query->where('fuera_de_plazo', true);
+        }
+        // Spec 005 · RF-15: pedidos con respuesta del cliente sin ver.
+        if ($request->boolean('aviso')) {
+            $query->whereNotNull('aviso_cliente');
         }
         if ($request->filled('repartidor_id')) {
             $query->where('repartidor_id', $request->repartidor_id);
@@ -148,7 +151,13 @@ class PedidoController extends Controller
         $repartidores = Repartidor::disponibles()->get();
         $linkComprobante = app(NotificacionService::class)->linkComprobante($pedido);   // RF-10
 
-        return view('pedidos.show', compact('pedido', 'repartidores', 'linkComprobante'));
+        // Spec 005 · RF-15: al abrir el pedido, la respuesta del cliente se da por vista.
+        $avisoCliente = $pedido->aviso_cliente;
+        if ($avisoCliente) {
+            $pedido->forceFill(['aviso_cliente' => null])->saveQuietly();
+        }
+
+        return view('pedidos.show', compact('pedido', 'repartidores', 'linkComprobante', 'avisoCliente'));
     }
 
     public function edit(Pedido $pedido)

@@ -3,16 +3,16 @@ tipo: spec
 spec: "005"
 nombre: Mi pedido (panel del cliente)
 objetivo: "Que el cliente vea sus pedidos y responda al coordinador dentro de la app, con registro, en vez de perder el hilo por WhatsApp"
-fase: 3
-fase_nombre: Especificar
-estado: borrador
+fase: 5
+fase_nombre: Implementar
+estado: aprobada
 etapa: 1
 entrega: 
 rf: 16
 actualizado: 2026-12-21
 ---
 # Spec 005 — Mi pedido (panel del cliente)
-> TL;DR: el cliente entra con un **enlace secreto** que le llega por WhatsApp (y su celular lo recuerda) y ve sus pedidos: paso, productos, peso real, total final, pago y línea de tiempo. Desde ahí **acepta o cambia la fecha** que propone el coordinador, **cancela** (hasta el día anterior) y **repite** un pedido. Cada respuesta queda en la línea de tiempo y el coordinador la ve en el Tablero y en la campanita. WhatsApp queda solo como aviso con el enlace · RF-1..RF-16 · Estado: borrador (2026-12-21)
+> TL;DR: el cliente entra con un **enlace secreto** que le llega por WhatsApp (y su celular lo recuerda) y ve sus pedidos: paso, productos, peso real, total final, pago y línea de tiempo. Desde ahí **acepta o cambia la fecha** que propone el coordinador, **cancela** (hasta el día anterior) y **repite** un pedido. Cada respuesta queda en la línea de tiempo y el coordinador la ve en el Tablero y en la campanita. WhatsApp queda solo como aviso con el enlace · RF-1..RF-16 · Estado: aprobada (2026-12-21)
 
 ## Contexto y objetivo
 En la spec 004 el coordinador propone fechas, rechaza y avisa por WhatsApp, y el cliente responde por WhatsApp. En la prueba de la 004 (2026-12-21) sebastian dijo que esperar la respuesta por WhatsApp "se presta para que se confunda" y "se puede perder la línea del pedido". Pidió un panel del cliente donde vea todo, responda en la app y quede registro. La constitución se mantiene: el coordinador es el centro; el cliente no habla con el proveedor.
@@ -86,8 +86,9 @@ En la spec 004 el coordinador propone fechas, rechaza y avisa por WhatsApp, y el
 - P3 · Qué responde (sebastian, 2026-12-21): **b**, aceptar o no la fecha propuesta, cancelar hasta 1 día antes y repetir el pedido.
 - P4 · Si no acepta (sebastian, 2026-12-21): **b**, escoge otra fecha válida y el coordinador vuelve a decidir.
 - P5 · Aviso (sebastian, 2026-12-21): **a**, Tablero y campanita del admin.
-- P6 · Orden con la 004: sin respuesta; se propone cerrar primero la 004.
+- P6 · Orden con la 004: sin respuesta; se cierra la 004 con sus pruebas pendientes en Railway.
+- Aprobación (sebastian, 2026-12-21): "Aprobada, Me sirve confirma solo".
 
 ## Dudas abiertas
-- RF-10: "Me sirve" **confirma solo** el pedido (sin que el coordinador lo toque otra vez), porque fue el coordinador quien ofreció esa fecha. Por confirmar al aprobar.
+- ~~RF-10: "Me sirve" confirma solo~~: aprobado por sebastian (2026-12-21).
 - RF-2: recordar 60 días. Por confirmar.

@@ -47,7 +47,7 @@
                     </div>
                     @foreach($lista as $p)
                         <a href="{{ route('pedidos.show', $p) }}"
-                           class="d-block border rounded p-2 mb-1 text-decoration-none text-dark small {{ $p->fuera_de_plazo && $p->estado === 'pendiente' ? 'border-danger bg-danger-subtle' : '' }}">
+                           class="d-block border rounded p-2 mb-1 text-decoration-none text-dark small {{ $p->aviso_cliente ? 'border-info bg-info-subtle' : ($p->fuera_de_plazo && $p->estado === 'pendiente' ? 'border-danger bg-danger-subtle' : '') }}">
                             <div class="d-flex justify-content-between">
                                 <strong>{{ $p->numero }}</strong>
                                 <span>@cop($p->total_a_cobrar)</span>
@@ -55,6 +55,7 @@
                             <div>{{ \App\Support\Mascara::primerNombre($p->cliente?->nombre) }} · {{ $p->franja ?: 'sin franja' }}</div>
                             @if($p->fuera_de_plazo && $p->estado === 'pendiente')<span class="badge bg-danger">Fuera de plazo</span>@endif
                             @if($p->fecha_propuesta)<span class="badge bg-warning text-dark">Fecha propuesta</span>@endif
+                            @if($p->aviso_cliente)<span class="badge bg-info text-dark">{{ $p->aviso_cliente }}</span>@endif
                             @if($pasos->volvioSinEntregar($p))<span class="badge bg-danger">No se pudo entregar</span>@endif
                         </a>
                     @endforeach

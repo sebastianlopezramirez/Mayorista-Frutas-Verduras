@@ -273,6 +273,14 @@
         @yield('breadcrumb')
     </div>
     <div class="d-flex align-items-center gap-3 ms-auto">
+        <!-- Spec 005 · RF-15: respuestas del cliente sin ver -->
+        @php $avisosCliente = \App\Models\Pedido::whereNotNull('aviso_cliente')->count(); @endphp
+        @if($avisosCliente > 0)
+        <a href="{{ route('pedidos.index', ['aviso' => 1]) }}" class="btn btn-sm btn-outline-info position-relative" id="avisos-cliente" title="Respuestas de clientes">
+            <i class="bi bi-chat-dots"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-info text-dark" style="font-size:0.65rem;">{{ $avisosCliente }}</span>
+        </a>
+        @endif
         <!-- Notificación pedidos pendientes -->
         @php $pendientes = \App\Models\Pedido::where('estado','pendiente')->count(); @endphp
         @if($pendientes > 0)

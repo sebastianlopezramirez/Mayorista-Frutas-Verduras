@@ -5,13 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Pedido extends Model
 {
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'numero', 'cliente_id', 'user_id', 'origen', 'fuera_de_plazo', 'fecha_propuesta', 'repartidor_id',
+        'numero', 'codigo_cliente', 'aviso_cliente', 'cliente_id', 'user_id', 'origen', 'fuera_de_plazo', 'fecha_propuesta', 'repartidor_id',
         'direccion_entrega', 'referencia_entrega', 'distrito_entrega',
         'estado', 'tipo_pago', 'estado_pago',
         'subtotal', 'costo_delivery', 'descuento', 'total', 'total_final',
@@ -29,6 +30,24 @@ class Pedido extends Model
         'fecha_programada' => 'datetime',
         'fecha_entrega' => 'datetime',
     ];
+
+    /** Spec 005 · RF-1: cada pedido nace con su enlace secreto para el cliente. */
+    protected static function booted(): void
+    {
+        static::creating(function (Pedido $pedido) {
+            $pedido->codigo_cliente ??= Str::random(40);
+        });
+    }
+
+    /** Spec 005 · RF-1 y RF-5: enlace que se le envía al cliente por WhatsApp. */
+    public function getLinkClienteAttribute(): string
+    {
+        if (! $this->codigo_cliente) {
+            $this->forceFill(['codigo_cliente' => Str::random(40)])->save();
+        }
+
+        return route('mipedido.ver', $this->codigo_cliente);
+    }
 
     public static function generarNumero(): string
     {

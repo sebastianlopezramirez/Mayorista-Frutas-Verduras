@@ -26,6 +26,10 @@
             </div>
         @endif
 
+        @if(! empty($avisoCliente))
+            <div class="alert alert-info py-2" id="aviso-cliente"><i class="bi bi-chat-dots me-1"></i>{{ $avisoCliente }}.</div>
+        @endif
+
         @if(session('whatsapp'))
             <a href="{{ session('whatsapp') }}" target="_blank" rel="noopener" class="btn btn-success w-100 mb-3" id="avisar-whatsapp">
                 <i class="bi bi-whatsapp me-1"></i>Avisar al cliente por WhatsApp
@@ -168,6 +172,11 @@
         @endif
 
         <hr>
+        <div class="small mb-3" id="enlace-cliente">
+            <span class="fw-semibold">Enlace del cliente:</span>
+            <a href="{{ $pedido->link_cliente }}" target="_blank" rel="noopener" class="text-break">{{ $pedido->link_cliente }}</a>
+        </div>
+
         <div class="small fw-semibold mb-2">Línea de tiempo</div>
         <ul class="list-unstyled small mb-0" id="linea-de-tiempo">
             <li class="mb-1">
@@ -178,7 +187,8 @@
                 <li class="mb-1">
                     <span class="text-muted">{{ $paso->created_at?->timezone('America/Bogota')->format('d/m/Y h:i a') }}</span>
                     · {{ $paso->de === $paso->a ? 'Nota' : (\App\Services\PasosPedidoService::NOMBRES[$paso->a] ?? $paso->a) }}
-                    @if($paso->usuario) <span class="text-muted">por {{ $paso->usuario->name }}</span>@endif
+                    @if($paso->esDelCliente()) <span class="text-muted">por el cliente</span>
+                    @elseif($paso->usuario) <span class="text-muted">por {{ $paso->usuario->name }}</span>@endif
                     @if($paso->motivo) <div class="text-muted ms-3">{{ $paso->motivo }}</div>@endif
                 </li>
             @endforeach

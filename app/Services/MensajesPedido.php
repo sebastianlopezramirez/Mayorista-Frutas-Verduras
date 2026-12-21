@@ -37,20 +37,23 @@ class MensajesPedido
         return $this->hola($pedido)." tu pedido {$pedido->numero} quedó *confirmado* para el "
             .self::fechaLarga($pedido->fecha_programada)." entre {$pedido->franja}.\n"
             .'Total estimado: '.Moneda::cop($pedido->total).". Se cobra el peso real entregado, nunca más de lo que pediste.\n"
+            .'Mira tu pedido aquí: '.$pedido->link_cliente."\n"
             .'¡Gracias por comprarnos!';
     }
 
     public function fechaPropuesta(Pedido $pedido, string $fechaOriginal): string
     {
         return $this->hola($pedido).' para el '.self::fechaLarga($fechaOriginal)." no alcanzamos con tu pedido {$pedido->numero}.\n"
-            .'Te lo podemos llevar el *'.self::fechaLarga($pedido->fecha_programada)."* entre {$pedido->franja}. ¿Te sirve? Respóndenos por aquí.";
+            .'Te lo podemos llevar el *'.self::fechaLarga($pedido->fecha_programada)."* entre {$pedido->franja}. ¿Te sirve?\n"
+            .'Respóndenos con un toque aquí: '.$pedido->link_cliente;
     }
 
     public function rechazado(Pedido $pedido, string $motivo): string
     {
         return $this->hola($pedido)." lo sentimos: no podemos entregar tu pedido {$pedido->numero}.\n"
             ."Motivo: {$motivo}.\n"
-            .'Puedes hacer un pedido nuevo para la próxima fecha en '.route('tienda.inicio');
+            .'Puedes hacer un pedido nuevo para la próxima fecha en '.route('tienda.inicio')."\n"
+            .'Mira tu pedido aquí: '.$pedido->link_cliente;
     }
 
     /** RF-12: total final, lo que faltó y quién lo lleva. */
@@ -82,7 +85,7 @@ class MensajesPedido
             $texto .= "\nSolo te cobramos lo que llevamos:\n• ".implode("\n• ", $faltantes);
         }
 
-        return $texto;
+        return $texto."\nMira tu pedido aquí: ".$pedido->link_cliente;
     }
 
     /** 900 g → "1,8 lb". */

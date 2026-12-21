@@ -18,6 +18,7 @@ use App\Http\Controllers\RepartidorController;
 use App\Http\Controllers\RepartidorPanelController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\TableroController;
+use App\Http\Controllers\Tienda\MiPedidoController;
 use App\Http\Controllers\Tienda\PedirController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\ZonaController;
@@ -45,6 +46,18 @@ Route::prefix('pedir')->name('tienda.')->controller(PedirController::class)->gro
     Route::post('/olvide', 'olvide')->name('olvide');
     Route::get('/cancelar', 'cancelar')->name('cancelar');
     Route::post('/cancelar', 'guardarCancelar')->name('cancelar.guardar')->middleware('throttle:10,1');
+});
+
+// Spec 005 · "Mi pedido": el cliente ve y responde con su enlace secreto (público)
+Route::controller(MiPedidoController::class)->name('mipedido.')->group(function () {
+    Route::get('/mis-pedidos', 'index')->name('index');
+    Route::get('/mi-pedido/{codigo}', 'ver')->name('ver');
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::post('/mi-pedido/{codigo}/me-sirve', 'meSirve')->name('me-sirve');
+        Route::post('/mi-pedido/{codigo}/otra-fecha', 'otraFecha')->name('otra-fecha');
+        Route::post('/mi-pedido/{codigo}/cancelar', 'cancelar')->name('cancelar');
+        Route::get('/mi-pedido/{codigo}/repetir', 'repetir')->name('repetir');
+    });
 });
 
 // Rutas autenticadas

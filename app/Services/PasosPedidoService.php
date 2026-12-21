@@ -57,7 +57,7 @@ class PasosPedidoService
      * en la línea de tiempo. $cambios son columnas extra del pedido que se guardan
      * en la misma transacción.
      */
-    public function cambiar(Pedido $pedido, string $a, ?User $usuario = null, ?string $motivo = null, array $cambios = []): Pedido
+    public function cambiar(Pedido $pedido, string $a, ?User $usuario = null, ?string $motivo = null, array $cambios = [], ?string $autor = null): Pedido
     {
         if (! $this->puede($pedido, $a)) {
             throw ValidationException::withMessages([
@@ -66,7 +66,7 @@ class PasosPedidoService
             ]);
         }
 
-        return DB::transaction(function () use ($pedido, $a, $usuario, $motivo, $cambios) {
+        return DB::transaction(function () use ($pedido, $a, $usuario, $motivo, $cambios, $autor) {
             $de = $pedido->estado;
 
             $datos = $cambios + ['estado' => $a];
@@ -80,6 +80,7 @@ class PasosPedidoService
                 'de' => $de,
                 'a' => $a,
                 'user_id' => $usuario?->id,
+                'autor' => $autor,
                 'motivo' => $motivo,
             ]);
 
@@ -154,17 +155,86 @@ class PasosPedidoService
         return $this->cambiar($pedido, 'cancelado', $usuario, 'Olvidé rechazado: '.$motivo, ['motivo_cancelacion' => $motivo]);
     }
 
-    private function confirmarCon(Pedido $pedido, ?User $usuario, ?string $fecha, ?string $franja, ?string $motivo): Pedido
+    private function confirmarCon(Pedido $pedido, ?User $usuario, ?string $fecha, ?string $franja, ?string $motivo, ?string $autor = null, array $extra = []): Pedido
     {
-        $this->cambiar($pedido, 'confirmado', $usuario, $motivo, [
+        $this->cambiar($pedido, 'confirmado', $usuario, $motivo, $extra + [
             'fecha_programada' => $fecha, 'franja' => $franja, 'fecha_propuesta' => false,
-        ]);
+        ], $autor);
 
         // Igual que antes (CRM): el inventario se descuenta al confirmar.
         $pedido->load('items.producto');
         StockService::descontarPedido($pedido);
 
         return $pedido;
+    }
+
+    /*
+     * Spec 005 · respuestas del cliente desde "Mi pedido". Pasan por la misma puerta,
+     * quedan en la línea de tiempo con autor "cliente" y avisan al coordinador (RF-14, RF-15).
+     */
+
+    /** RF-10: "Me sirve": confirma con la fecha que propuso el coordinador. */
+    public function clienteAcepta(Pedido $pedido): Pedido
+    {
+        $this->exigirFechaPropuesta($pedido);
+        $fecha = $pedido->fecha_programada?->toDateString();
+        $this->exigirSinOtroPedido($pedido, $fecha);
+
+        return $this->confirmarCon(
+            $pedido, null, $fecha, $pedido->franja,
+            'El cliente aceptó la fecha '.MensajesPedido::fechaLarga($fecha)." · {$pedido->franja}",
+            'cliente', ['aviso_cliente' => 'El cliente aceptó la fecha propuesta'],
+        );
+    }
+
+    /** RF-11: "Prefiero otra fecha": queda Pendiente con la fecha que escogió y el coordinador decide. */
+    public function clientePideOtraFecha(Pedido $pedido, string $fecha, string $franja): Pedido
+    {
+        $this->exigirFechaPropuesta($pedido);
+        $this->validarFechaDelCiclo($pedido, $fecha, $franja);
+
+        DB::transaction(function () use ($pedido, $fecha, $franja) {
+            $pedido->update([
+                'fecha_programada' => $fecha, 'franja' => $franja, 'fecha_propuesta' => false,
+                'aviso_cliente' => 'El cliente pidió otra fecha',
+            ]);
+            PedidoPaso::create([
+                'pedido_id' => $pedido->id, 'de' => 'pendiente', 'a' => 'pendiente', 'autor' => 'cliente',
+                'motivo' => 'El cliente pidió otra fecha: '.MensajesPedido::fechaLarga($fecha)." · {$franja}",
+            ]);
+        });
+
+        return $pedido;
+    }
+
+    /** RF-12: el cliente cancela hasta las 11:59 p. m. del día anterior, Pendiente o Confirmado. */
+    public function puedeCancelarCliente(Pedido $pedido): bool
+    {
+        $fecha = $pedido->fecha_programada?->toDateString();
+
+        return $fecha !== null
+            && in_array($this->pasoActual($pedido), ['pendiente', 'confirmado'], true)
+            && CalendarioService::desdeConfiguracion()->puedeCancelar($fecha, $this->pasoActual($pedido), now());
+    }
+
+    public function clienteCancela(Pedido $pedido, ?string $motivo = null): Pedido
+    {
+        if (! $this->puedeCancelarCliente($pedido)) {
+            throw ValidationException::withMessages(['estado' => 'Para cambios escríbenos por WhatsApp.']);
+        }
+
+        $texto = 'Cancelado por el cliente'.($motivo ? ': '.$motivo : '');
+
+        return $this->cambiar($pedido, 'cancelado', null, $texto, [
+            'motivo_cancelacion' => $texto, 'aviso_cliente' => 'El cliente canceló el pedido',
+        ], 'cliente');
+    }
+
+    private function exigirFechaPropuesta(Pedido $pedido): void
+    {
+        if ($pedido->estado !== 'pendiente' || ! $pedido->fecha_propuesta) {
+            throw ValidationException::withMessages(['estado' => 'Este pedido cambió, revisa cómo va.']);
+        }
     }
 
     private function exigirFueraDePlazo(Pedido $pedido): void
@@ -180,6 +250,16 @@ class PasosPedidoService
 
         if (! $fecha || ! $franja || ! $calendario->esFechaValida($fecha, $franja, Carbon::now('America/Bogota'))) {
             throw ValidationException::withMessages(['fecha' => 'Esa fecha o franja no está en el ciclo de entregas.']);
+        }
+
+        $this->exigirSinOtroPedido($pedido, $fecha);
+    }
+
+    /** Spec 002 · RF-20: un pedido no cancelado por cliente y por fecha. */
+    private function exigirSinOtroPedido(Pedido $pedido, ?string $fecha): void
+    {
+        if (! $fecha) {
+            return;
         }
 
         $otro = Pedido::where('cliente_id', $pedido->cliente_id)

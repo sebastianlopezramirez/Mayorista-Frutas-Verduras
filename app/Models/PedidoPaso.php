@@ -13,11 +13,17 @@ class PedidoPaso extends Model
 
     protected $table = 'pedido_pasos';
 
-    protected $fillable = ['pedido_id', 'de', 'a', 'user_id', 'motivo'];
+    protected $fillable = ['pedido_id', 'de', 'a', 'user_id', 'autor', 'motivo'];
 
     public function pedido()
     {
         return $this->belongsTo(Pedido::class);
+    }
+
+    /** Spec 005 · RF-14: la respuesta la dio el cliente desde "Mi pedido". */
+    public function esDelCliente(): bool
+    {
+        return $this->autor === 'cliente';
     }
 
     public function usuario()
